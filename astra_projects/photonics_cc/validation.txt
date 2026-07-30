@@ -1,14 +1,14 @@
 Validating 
-/Users/shrutibadhwar/Documents/2026/sciagent-astra-analysis/astra_trajectory_bun
-dle/astra_projects/photonics_cc/astra.yaml...
+/Users/shrutibadhwar/Documents/2026/sciagent-astra-analysis/sciagent-astra-mappi
+ng/astra_projects/photonics_cc/astra.yaml...
 ✓ Schema validation passed
 ✓ Semantic validation passed
 
 Validation successful!
 
 Validating 
-/Users/shrutibadhwar/Documents/2026/sciagent-astra-analysis/astra_trajectory_bun
-dle/astra_projects/photonics_cc/universes/baseline.yaml...
+/Users/shrutibadhwar/Documents/2026/sciagent-astra-analysis/sciagent-astra-mappi
+ng/astra_projects/photonics_cc/universes/baseline.yaml...
 ✓ Schema validation passed
 ✓ Semantic validation passed
 
