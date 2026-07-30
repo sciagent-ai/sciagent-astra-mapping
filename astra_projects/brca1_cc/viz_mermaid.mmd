@@ -1,0 +1,70 @@
+graph TD
+        root__agent_system[Agent system]
+        root__agent_system_sciagent((SciAgent))
+        root__agent_system --> root__agent_system_sciagent
+        root__agent_system_claude_code((Claude Code)):::default
+        root__agent_system --> root__agent_system_claude_code
+        root__trace_capture[Trace capture format]
+        root__trace_capture_structured_provenance((Structured provenance))
+        root__trace_capture --> root__trace_capture_structured_provenance
+        root__trace_capture_transcript_jsonl((Transcript JSONL)):::default
+        root__trace_capture --> root__trace_capture_transcript_jsonl
+        root__execution_mode[Execution mode]
+        root__execution_mode_local_docker_materialized((Local Docker plus 
+materialization))
+        root__execution_mode --> root__execution_mode_local_docker_materialized
+        root__execution_mode_local_python_cli((Local Python CLI)):::default
+        root__execution_mode --> root__execution_mode_local_python_cli
+        root__verification_mode[Verification mode]
+        root__verification_mode_built_in_llm_gate((Built-in verifier))
+        root__verification_mode --> root__verification_mode_built_in_llm_gate
+        root__verification_mode_self_reported_script_checks((Self-reported 
+checks)):::default
+        root__verification_mode --> 
+root__verification_mode_self_reported_script_checks
+    subgraph root__script_authoring
+        root__script_authoring__structural_backend[Structural backend]
+        root__script_authoring__structural_backend_local_python_only((Local 
+Python only)):::default
+        root__script_authoring__structural_backend --> 
+root__script_authoring__structural_backend_local_python_only
+        root__script_authoring__structural_backend_biopython_service((Biopython 
+service))
+        root__script_authoring__structural_backend --> 
+root__script_authoring__structural_backend_biopython_service
+    end
+    subgraph root__reanalysis_with_freesasa
+        root__reanalysis_with_freesasa__accessibility_metric[Accessibility 
+metric]
+        root__reanalysis_with_freesasa__accessibility_metric_freesasa_three_bin(
+(freesasa three-bin RSA)):::default
+        root__reanalysis_with_freesasa__accessibility_metric --> 
+root__reanalysis_with_freesasa__accessibility_metric_freesasa_three_bin
+        root__reanalysis_with_freesasa__accessibility_metric_neighbor_count_prox
+y((Neighbor-count proxy))
+        root__reanalysis_with_freesasa__accessibility_metric --> 
+root__reanalysis_with_freesasa__accessibility_metric_neighbor_count_proxy
+        root__reanalysis_with_freesasa__secondary_structure_method[Secondary 
+structure method]
+        root__reanalysis_with_freesasa__secondary_structure_method_phi_psi_with_
+loop_bin((Phi/psi with loop bin)):::default
+        root__reanalysis_with_freesasa__secondary_structure_method --> 
+root__reanalysis_with_freesasa__secondary_structure_method_phi_psi_with_loop_bin
+        root__reanalysis_with_freesasa__secondary_structure_method_dssp_only((DS
+SP only))
+        root__reanalysis_with_freesasa__secondary_structure_method --> 
+root__reanalysis_with_freesasa__secondary_structure_method_dssp_only
+    end
+    subgraph root__buried_vs_exposed_test
+        root__buried_vs_exposed_test__statistical_test[Statistical test]
+        root__buried_vs_exposed_test__statistical_test_t_test_buried_vs_exposed(
+(t-test)):::default
+        root__buried_vs_exposed_test__statistical_test --> 
+root__buried_vs_exposed_test__statistical_test_t_test_buried_vs_exposed
+        root__buried_vs_exposed_test__statistical_test_mann_whitney_u((Mann-Whit
+ney U))
+        root__buried_vs_exposed_test__statistical_test --> 
+root__buried_vs_exposed_test__statistical_test_mann_whitney_u
+    end
+
+    classDef default fill:#90EE90

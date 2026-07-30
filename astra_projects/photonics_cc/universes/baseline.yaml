@@ -1,0 +1,18 @@
+id: baseline
+description: Explicit selection of the trajectory's default decisions.
+decisions:
+  agent_system: claude_code
+  trace_capture: stdout_jsonl
+  execution_mode: local_python_rcwa_loop
+  verification_mode: self_reported_script_checks
+analyses:
+  paper_extraction:
+    decisions:
+      target_source: paper_direct_extraction
+  local_rcwa_modeling:
+    decisions:
+      solver_engine: local_python_rcwa
+  mfe_optimization:
+    decisions:
+      search_strategy: two_pass_merit_optimization
+      loss_emphasis: suppress_back_diffraction

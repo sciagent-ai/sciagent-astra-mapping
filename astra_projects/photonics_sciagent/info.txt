@@ -1,0 +1,126 @@
+Photonics In-Coupler Trajectory (SciAgent)
+Version: 0.0.12
+
+ASTRA mapping of the June 30, 2026 SciAgent photonics run that reproduced a 
+three-zone TiO2/N-BK7 metasurface in-coupler from the paper in 
+project/photonics.pdf. The trajectory is captured as structured provenance with 
+subagent spawns, compute job launches, materialization steps, and a built-in 
+verification verdict.
+
+Inputs: 3 | Outputs: 5 | Decisions: 8
+
+Inputs:
+┏━━━━━━━━━━━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ ID                 ┃ Type ┃ Description                                      ┃
+┡━━━━━━━━━━━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ source_paper       │ data │ Paper defining the in-coupler geometry and       │
+│                    │      │ target curves.                                   │
+│ trajectory_trace   │ data │ Structured SciAgent provenance for the run.      │
+│ task_summary_input │ data │ Final run summary emitted by the original        │
+│                    │      │ trajectory.                                      │
+└────────────────────┴──────┴──────────────────────────────────────────────────┘
+
+Outputs:
+┏━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ ID                 ┃ Type   ┃ Recipe                 ┃ Description           ┃
+┡━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━┩
+│ trajectory_summary │ report │ cp                     │ Final run summary     │
+│                    │        │ ../../trajectories/ph… │ copied from           │
+│                    │        │ {output}               │ result.txt.           │
+│ trace_manifest     │ data   │ cp                     │ Structured provenance │
+│                    │        │ ../../trajectories/ph… │ event log for the     │
+│                    │        │ {output}               │ trajectory.           │
+│ mfe_summary        │ data   │ cp                     │ JSON summary of       │
+│                    │        │ ../../trajectories/ph… │ minimum field         │
+│                    │        │ {output}               │ efficiency and        │
+│                    │        │                        │ per-angle coupling.   │
+│ efficiency_curves  │ figure │ cp                     │ Three-panel           │
+│                    │        │ ../../trajectories/ph… │ efficiency curves     │
+│                    │        │ {output}               │ corresponding to Fig. │
+│                    │        │                        │ 3(d-f).               │
+│ coupling_curve     │ figure │ cp                     │ Coupling efficiency   │
+│                    │        │ ../../trajectories/ph… │ curve across the      │
+│                    │        │ {output}               │ field of view.        │
+└────────────────────┴────────┴────────────────────────┴───────────────────────┘
+
+Decisions:
+agent_system: Agent system
+├── Rationale: The scientific workflow is the same task, but the authoring 
+│   harness changes what is recorded and how execution is orchestrated.
+└── Options:
+    ├── sciagent: SciAgent (default) - Service-oriented agent with structured 
+    │   provenance and built-in verifier.
+    └── claude_code: Claude Code - Interactive coding agent with 
+        transcript-style trace capture.
+
+trace_capture: Trace capture format
+├── Rationale: Trajectory observability depends strongly on whether the run 
+│   emits structured provenance events or conversational transcript records.
+└── Options:
+    ├── structured_provenance: Structured provenance (default) - 
+    │   Machine-readable event stream with tool, subagent, compute, and verifier
+    │   events.
+    ├── stdout_jsonl: STDOUT JSONL transcript - Transcript-like JSON records 
+    │   recovered from the run's stdout file.
+    └── transcript_jsonl: Transcript JSONL - Assistant and tool-use transcript 
+        without first-class compute lifecycle objects.
+
+execution_mode: Execution mode
+├── Rationale: The trace shows whether the run depended on managed compute 
+│   services or local iterative scripting.
+└── Options:
+    ├── cluster_service_rcwa: Cluster service RCWA (default) - Managed RCWA 
+    │   service with explicit compute jobs.
+    └── local_python_rcwa_loop: Local Python RCWA loop - Local scripts and 
+        iterative optimization inside the coding agent.
+
+verification_mode: Verification mode
+├── Rationale: The post-run trust signal differs between explicit verifier 
+│   objects and self-reported checks in the transcript.
+└── Options:
+    ├── built_in_llm_gate: Built-in verifier (default) - Separate verification 
+    │   event with summarized evidence.
+    └── self_reported_script_checks: Self-reported checks - Verification was 
+        narrated from locally executed checks inside the run.
+
+
+  Analysis: target_extraction
+  target_source: Target source
+├── Rationale: The run explicitly recovered Fig. 2(e) targets from the primary 
+│   paper and referenced literature.
+└── Options:
+    ├── goodsell_reference: Goodsell-derived targets (default) - Targets 
+    │   recovered from the paper's cited three-zone framework.
+    └── paper_only_manual_readout: Paper-only manual readout - Manual readout 
+        from the paper without external reference.
+
+
+  Analysis: zone_optimization
+  solver_engine: Solver engine
+├── Rationale: The trajectory searched the service registry for an S4/RCWA 
+│   environment and ran the optimization there.
+└── Options:
+    ├── managed_rcwa_service: Managed RCWA service (default) - Service image 
+    │   selected from the SciAgent registry.
+    └── local_python_rcwa: Local Python RCWA - All RCWA steps executed locally 
+        in the workspace.
+
+  search_strategy: Search strategy
+├── Rationale: The run used multiple phase scripts and refinements rather than a
+│   single coarse pass.
+└── Options:
+    ├── multi_phase_refinement: Multi-phase refinement (default) - Progressive 
+    │   RCWA phases with dedicated refinement scripts.
+    └── single_pass_grid_scan: Single-pass grid scan - One coarse parameter 
+        search without follow-on refinement.
+
+
+  Analysis: field_efficiency_evaluation
+  acceptance_rule: Acceptance rule
+├── Rationale: The task was considered successful only if minimum field 
+│   efficiency stayed at or above 25%.
+└── Options:
+    ├── mfe_ge_25: MFE >= 25% (default) - Match the paper-level minimum field 
+    │   efficiency acceptance threshold.
+    └── curve_shape_only: Curve shape only - Accept qualitative agreement 
+        without the numeric MFE target.

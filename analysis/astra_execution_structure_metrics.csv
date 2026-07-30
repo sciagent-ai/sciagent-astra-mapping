@@ -1,0 +1,13 @@
+slug,task,system,label,analyses,root_decisions,analysis_decisions,total_decisions,top_outputs,stage_outputs,total_outputs,data_outputs,figure_outputs,report_outputs,findings,evidence_links
+photonics_sciagent,photonics,SciAgent,"photonics
+sciagent",3,4,4,8,5,5,10,7,2,1,2,2
+photonics_cc,photonics,Claude Code,"photonics
+claude_code",3,4,4,8,6,3,9,5,3,1,2,2
+brca1_sciagent,brca1,SciAgent,"brca1
+sciagent",2,4,4,8,5,2,7,5,1,1,2,2
+brca1_cc,brca1,Claude Code,"brca1
+claude_code",3,4,4,8,5,3,8,3,4,1,2,2
+cfd_sciagent,cfd,SciAgent,"cfd
+sciagent",3,4,5,9,5,3,8,5,2,1,2,2
+cfd_cc,cfd,Claude Code,"cfd
+claude_code",3,4,4,8,5,3,8,5,2,1,2,2

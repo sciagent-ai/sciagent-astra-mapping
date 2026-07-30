@@ -1,0 +1,18 @@
+id: baseline
+description: Explicit selection of the trajectory's default decisions.
+decisions:
+  agent_system: claude_code
+  trace_capture: transcript_jsonl
+  execution_mode: local_python_cli
+  verification_mode: self_reported_script_checks
+analyses:
+  script_authoring:
+    decisions:
+      structural_backend: local_python_only
+  reanalysis_with_freesasa:
+    decisions:
+      accessibility_metric: freesasa_three_bin
+      secondary_structure_method: phi_psi_with_loop_bin
+  buried_vs_exposed_test:
+    decisions:
+      statistical_test: t_test_buried_vs_exposed

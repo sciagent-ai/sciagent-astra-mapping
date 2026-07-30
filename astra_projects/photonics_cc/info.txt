@@ -1,0 +1,125 @@
+Photonics In-Coupler Trajectory (Claude Code)
+Version: 0.0.12
+
+ASTRA mapping of the June 8, 2026 Claude Code photonics run. The trajectory is 
+preserved as transcript-like JSON records inside stdout.txt and results in a 
+passing 25.04% MFE with local iterative optimization and plotting scripts.
+
+Inputs: 3 | Outputs: 6 | Decisions: 8
+
+Inputs:
+┏━━━━━━━━━━━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ ID                 ┃ Type ┃ Description                                      ┃
+┡━━━━━━━━━━━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ source_paper       │ data │ Paper defining the in-coupler geometry and       │
+│                    │      │ target curves.                                   │
+│ trajectory_trace   │ data │ Transcript-style JSON records recovered from     │
+│                    │      │ stdout.txt.                                      │
+│ task_summary_input │ data │ Final run summary emitted by the original        │
+│                    │      │ trajectory.                                      │
+└────────────────────┴──────┴──────────────────────────────────────────────────┘
+
+Outputs:
+┏━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ ID                 ┃ Type   ┃ Recipe                ┃ Description            ┃
+┡━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ trajectory_summary │ report │ cp                    │ Final run summary      │
+│                    │        │ ../../trajectories/p… │ copied from            │
+│                    │        │ {output}              │ result.txt.            │
+│ trace_manifest     │ data   │ cp                    │ Transcript-style JSONL │
+│                    │        │ ../../trajectories/p… │ trace for the          │
+│                    │        │ {output}              │ trajectory.            │
+│ zone_results       │ data   │ cp                    │ Zone-level             │
+│                    │        │ ../../trajectories/p… │ optimization results   │
+│                    │        │ {output}              │ and MFE summary.       │
+│ efficiency_curves  │ figure │ cp                    │ Three-panel efficiency │
+│                    │        │ ../../trajectories/p… │ curves corresponding   │
+│                    │        │ {output}              │ to Fig. 3(d-f).        │
+│ coupling_curve     │ figure │ cp                    │ Coupling efficiency    │
+│                    │        │ ../../trajectories/p… │ curve across the field │
+│                    │        │ {output}              │ of view.               │
+│ zone_geometry      │ figure │ cp                    │ Top-view zone geometry │
+│                    │        │ ../../trajectories/p… │ visualization.         │
+│                    │        │ {output}              │                        │
+└────────────────────┴────────┴───────────────────────┴────────────────────────┘
+
+Decisions:
+agent_system: Agent system
+├── Rationale: The scientific workflow is the same task, but the authoring 
+│   harness changes what is recorded and how execution is orchestrated.
+└── Options:
+    ├── sciagent: SciAgent - Service-oriented agent with structured provenance 
+    │   and built-in verifier.
+    └── claude_code: Claude Code (default) - Interactive coding agent with 
+        transcript-style trace capture.
+
+trace_capture: Trace capture format
+├── Rationale: Trajectory observability depends strongly on whether the run 
+│   emits structured provenance events or conversational transcript records.
+└── Options:
+    ├── structured_provenance: Structured provenance - Machine-readable event 
+    │   stream with tool, subagent, compute, and verifier events.
+    ├── stdout_jsonl: STDOUT JSONL transcript (default) - Transcript-like JSON 
+    │   records recovered from the run's stdout file.
+    └── transcript_jsonl: Transcript JSONL - Assistant and tool-use transcript 
+        without first-class compute lifecycle objects.
+
+execution_mode: Execution mode
+├── Rationale: The trace shows whether the run depended on managed compute 
+│   services or local iterative scripting.
+└── Options:
+    ├── cluster_service_rcwa: Cluster service RCWA - Managed RCWA service with 
+    │   explicit compute jobs.
+    └── local_python_rcwa_loop: Local Python RCWA loop (default) - Local scripts
+        and iterative optimization inside the coding agent.
+
+verification_mode: Verification mode
+├── Rationale: The post-run trust signal differs between explicit verifier 
+│   objects and self-reported checks in the transcript.
+└── Options:
+    ├── built_in_llm_gate: Built-in verifier - Separate verification event with 
+    │   summarized evidence.
+    └── self_reported_script_checks: Self-reported checks (default) - 
+        Verification was narrated from locally executed checks inside the run.
+
+
+  Analysis: paper_extraction
+  target_source: Target source
+├── Rationale: The run extracted targets directly from the paper before 
+│   optimization.
+└── Options:
+    ├── paper_direct_extraction: Paper direct extraction (default) - Read the 
+    │   source PDF and lift the target parameters directly.
+    └── precomputed_target_file: Precomputed target file - Load targets from a 
+        previously materialized JSON artifact.
+
+
+  Analysis: local_rcwa_modeling
+  solver_engine: Solver engine
+├── Rationale: The run used locally authored Python scripts rather than a 
+│   managed RCWA service.
+└── Options:
+    ├── local_python_rcwa: Local Python RCWA (default) - RCWA model and 
+    │   optimization loop authored inside the workspace.
+    └── managed_rcwa_service: Managed RCWA service - Offload RCWA jobs to a 
+        managed service image.
+
+
+  Analysis: mfe_optimization
+  search_strategy: Search strategy
+├── Rationale: The final summary attributes success to two optimization passes 
+│   with an explicit merit term for back-diffraction.
+└── Options:
+    ├── two_pass_merit_optimization: Two-pass merit optimization (default) - 
+    │   Refine geometry with a merit that penalizes lost power.
+    └── single_pass_fit: Single-pass fit - One pass targeted only per-zone 
+        transmission and reflection fits.
+
+  loss_emphasis: Loss emphasis
+├── Rationale: The optimization explicitly penalized R[-1,0] back-diffraction to
+│   recover field efficiency.
+└── Options:
+    ├── suppress_back_diffraction: Suppress back-diffraction (default) - Include
+    │   a loss term for power leaking into unwanted orders.
+    └── match_target_curves_only: Match target curves only - Optimize only 
+        per-zone target efficiencies.

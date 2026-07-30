@@ -1,0 +1,80 @@
+graph TD
+        root__agent_system[Agent system]
+        root__agent_system_sciagent((SciAgent)):::default
+        root__agent_system --> root__agent_system_sciagent
+        root__agent_system_claude_code((Claude Code))
+        root__agent_system --> root__agent_system_claude_code
+        root__trace_capture[Trace capture format]
+        root__trace_capture_structured_provenance((Structured 
+provenance)):::default
+        root__trace_capture --> root__trace_capture_structured_provenance
+        root__trace_capture_transcript_jsonl((Transcript JSONL))
+        root__trace_capture --> root__trace_capture_transcript_jsonl
+        root__execution_mode[Execution mode]
+        root__execution_mode_cluster_service_openfoam((Cluster service 
+OpenFOAM)):::default
+        root__execution_mode --> root__execution_mode_cluster_service_openfoam
+        root__execution_mode_local_containerized_openfoam((Local containerized 
+OpenFOAM))
+        root__execution_mode --> 
+root__execution_mode_local_containerized_openfoam
+        root__verification_mode[Verification mode]
+        root__verification_mode_built_in_llm_gate((Built-in verifier)):::default
+        root__verification_mode --> root__verification_mode_built_in_llm_gate
+        root__verification_mode_self_reported_script_checks((Self-reported 
+checks))
+        root__verification_mode --> 
+root__verification_mode_self_reported_script_checks
+    subgraph root__case_configuration
+        root__case_configuration__openfoam_environment[OpenFOAM environment]
+        root__case_configuration__openfoam_environment_openfoam_swak4foam_2012((
+OpenFOAM swak4Foam 2012)):::default
+        root__case_configuration__openfoam_environment --> 
+root__case_configuration__openfoam_environment_openfoam_swak4foam_2012
+        root__case_configuration__openfoam_environment_generic_openfoam((Generic
+OpenFOAM))
+        root__case_configuration__openfoam_environment --> 
+root__case_configuration__openfoam_environment_generic_openfoam
+    end
+    subgraph root__mesh_and_solver
+        root__mesh_and_solver__mesh_resolution[Mesh resolution]
+        root__mesh_and_solver__mesh_resolution_c_grid_62k((c-grid ~62k 
+cells)):::default
+        root__mesh_and_solver__mesh_resolution --> 
+root__mesh_and_solver__mesh_resolution_c_grid_62k
+        root__mesh_and_solver__mesh_resolution_full_convergence_grid((Full 
+convergence grid))
+        root__mesh_and_solver__mesh_resolution --> 
+root__mesh_and_solver__mesh_resolution_full_convergence_grid
+        root__mesh_and_solver__solver_family[Solver family]
+        root__mesh_and_solver__solver_family_buoyant_boussinesq_simplefoam((buoy
+antBoussinesqSimpleFoam)):::default
+        root__mesh_and_solver__solver_family --> 
+root__mesh_and_solver__solver_family_buoyant_boussinesq_simplefoam
+        root__mesh_and_solver__solver_family_buoyant_boussinesq_pimplefoam((buoy
+antBoussinesqPimpleFoam))
+        root__mesh_and_solver__solver_family --> 
+root__mesh_and_solver__solver_family_buoyant_boussinesq_pimplefoam
+        root__mesh_and_solver__iteration_cap[Iteration cap]
+        root__mesh_and_solver__iteration_cap_iter_1000((1000 
+iterations)):::default
+        root__mesh_and_solver__iteration_cap --> 
+root__mesh_and_solver__iteration_cap_iter_1000
+        root__mesh_and_solver__iteration_cap_full_convergence((Full 
+convergence))
+        root__mesh_and_solver__iteration_cap --> 
+root__mesh_and_solver__iteration_cap_full_convergence
+    end
+    subgraph root__kde_postprocessing
+        root__kde_postprocessing__kde_bandwidth[KDE bandwidth]
+        root__kde_postprocessing__kde_bandwidth_covariance_factor_point_1((covar
+iance_factor=0.1)):::default
+        root__kde_postprocessing__kde_bandwidth --> 
+root__kde_postprocessing__kde_bandwidth_covariance_factor_point_1
+        root__kde_postprocessing__kde_bandwidth_default_scott((Scott default 
+bandwidth))
+        root__kde_postprocessing__kde_bandwidth --> 
+root__kde_postprocessing__kde_bandwidth_default_scott
+    end
+
+    classDef default fill:#90EE90

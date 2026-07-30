@@ -1,0 +1,71 @@
+graph TD
+        root__agent_system[Agent system]
+        root__agent_system_sciagent((SciAgent))
+        root__agent_system --> root__agent_system_sciagent
+        root__agent_system_claude_code((Claude Code)):::default
+        root__agent_system --> root__agent_system_claude_code
+        root__trace_capture[Trace capture format]
+        root__trace_capture_structured_provenance((Structured provenance))
+        root__trace_capture --> root__trace_capture_structured_provenance
+        root__trace_capture_transcript_jsonl((Transcript JSONL)):::default
+        root__trace_capture --> root__trace_capture_transcript_jsonl
+        root__execution_mode[Execution mode]
+        root__execution_mode_cluster_service_openfoam((Cluster service 
+OpenFOAM))
+        root__execution_mode --> root__execution_mode_cluster_service_openfoam
+        root__execution_mode_local_containerized_openfoam((Local containerized 
+OpenFOAM)):::default
+        root__execution_mode --> 
+root__execution_mode_local_containerized_openfoam
+        root__verification_mode[Verification mode]
+        root__verification_mode_built_in_llm_gate((Built-in verifier))
+        root__verification_mode --> root__verification_mode_built_in_llm_gate
+        root__verification_mode_self_reported_script_checks((Self-reported 
+checks)):::default
+        root__verification_mode --> 
+root__verification_mode_self_reported_script_checks
+    subgraph root__environment_selection
+        root__environment_selection__openfoam_environment[OpenFOAM environment]
+        root__environment_selection__openfoam_environment_openfoam8_paraview56((
+openfoam8-paraview56)):::default
+        root__environment_selection__openfoam_environment --> 
+root__environment_selection__openfoam_environment_openfoam8_paraview56
+        root__environment_selection__openfoam_environment_openfoam_swak4foam_201
+2((OpenFOAM swak4Foam 2012))
+        root__environment_selection__openfoam_environment --> 
+root__environment_selection__openfoam_environment_openfoam_swak4foam_2012
+    end
+    subgraph root__mesh_and_solver
+        root__mesh_and_solver__iteration_cap[Iteration cap]
+        root__mesh_and_solver__iteration_cap_iter_1000((1000 
+iterations)):::default
+        root__mesh_and_solver__iteration_cap --> 
+root__mesh_and_solver__iteration_cap_iter_1000
+        root__mesh_and_solver__iteration_cap_full_convergence((Full 
+convergence))
+        root__mesh_and_solver__iteration_cap --> 
+root__mesh_and_solver__iteration_cap_full_convergence
+        root__mesh_and_solver__boundary_condition_strategy[Boundary-condition 
+strategy]
+        root__mesh_and_solver__boundary_condition_strategy_local_casefile_approx
+imation((Local case-file approximation)):::default
+        root__mesh_and_solver__boundary_condition_strategy --> 
+root__mesh_and_solver__boundary_condition_strategy_local_casefile_approximation
+        root__mesh_and_solver__boundary_condition_strategy_managed_groovybc_exac
+t_match((Managed groovyBC exact match))
+        root__mesh_and_solver__boundary_condition_strategy --> 
+root__mesh_and_solver__boundary_condition_strategy_managed_groovybc_exact_match
+    end
+    subgraph root__kde_postprocessing
+        root__kde_postprocessing__acceptance_rule[Acceptance rule]
+        root__kde_postprocessing__acceptance_rule_mean_temp_band_and_shape((Mean
+-temperature band plus KDE shape)):::default
+        root__kde_postprocessing__acceptance_rule --> 
+root__kde_postprocessing__acceptance_rule_mean_temp_band_and_shape
+        root__kde_postprocessing__acceptance_rule_paper_exact_match((Paper exact
+match))
+        root__kde_postprocessing__acceptance_rule --> 
+root__kde_postprocessing__acceptance_rule_paper_exact_match
+    end
+
+    classDef default fill:#90EE90

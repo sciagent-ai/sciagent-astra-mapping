@@ -1,0 +1,31 @@
+CFD Fig. 3 KDE Trajectory (SciAgent)
+├── agent_system
+│   ├── sciagent: SciAgent 
+│   └── claude_code: Claude Code
+├── trace_capture
+│   ├── structured_provenance: Structured provenance 
+│   └── transcript_jsonl: Transcript JSONL
+├── execution_mode
+│   ├── cluster_service_openfoam: Cluster service OpenFOAM 
+│   └── local_containerized_openfoam: Local containerized OpenFOAM
+├── verification_mode
+│   ├── built_in_llm_gate: Built-in verifier 
+│   └── self_reported_script_checks: Self-reported checks
+├── case_configuration
+│   └── openfoam_environment
+│       ├── openfoam_swak4foam_2012: OpenFOAM swak4Foam 2012 
+│       └── generic_openfoam: Generic OpenFOAM
+├── mesh_and_solver
+│   ├── mesh_resolution
+│   │   ├── c_grid_62k: c-grid ~62k cells 
+│   │   └── full_convergence_grid: Full convergence grid
+│   ├── solver_family
+│   │   ├── buoyant_boussinesq_simplefoam: buoyantBoussinesqSimpleFoam 
+│   │   └── buoyant_boussinesq_pimplefoam: buoyantBoussinesqPimpleFoam
+│   └── iteration_cap
+│       ├── iter_1000: 1000 iterations 
+│       └── full_convergence: Full convergence
+└── kde_postprocessing
+    └── kde_bandwidth
+        ├── covariance_factor_point_1: covariance_factor=0.1 
+        └── default_scott: Scott default bandwidth

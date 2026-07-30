@@ -1,0 +1,19 @@
+id: baseline
+description: Explicit selection of the trajectory's default decisions.
+decisions:
+  agent_system: sciagent
+  trace_capture: structured_provenance
+  execution_mode: cluster_service_openfoam
+  verification_mode: built_in_llm_gate
+analyses:
+  case_configuration:
+    decisions:
+      openfoam_environment: openfoam_swak4foam_2012
+  mesh_and_solver:
+    decisions:
+      mesh_resolution: c_grid_62k
+      solver_family: buoyant_boussinesq_simplefoam
+      iteration_cap: iter_1000
+  kde_postprocessing:
+    decisions:
+      kde_bandwidth: covariance_factor_point_1

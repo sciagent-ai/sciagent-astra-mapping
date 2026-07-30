@@ -1,0 +1,18 @@
+id: baseline
+description: Explicit selection of the trajectory's default decisions.
+decisions:
+  agent_system: claude_code
+  trace_capture: transcript_jsonl
+  execution_mode: local_containerized_openfoam
+  verification_mode: self_reported_script_checks
+analyses:
+  environment_selection:
+    decisions:
+      openfoam_environment: openfoam8_paraview56
+  mesh_and_solver:
+    decisions:
+      iteration_cap: iter_1000
+      boundary_condition_strategy: local_casefile_approximation
+  kde_postprocessing:
+    decisions:
+      acceptance_rule: mean_temp_band_and_shape

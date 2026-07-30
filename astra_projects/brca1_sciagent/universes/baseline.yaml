@@ -1,0 +1,16 @@
+id: baseline
+description: Explicit selection of the trajectory's default decisions.
+decisions:
+  agent_system: sciagent
+  trace_capture: structured_provenance
+  execution_mode: local_docker_materialized
+  verification_mode: built_in_llm_gate
+analyses:
+  structure_annotation:
+    decisions:
+      structural_backend: biopython_service
+      secondary_structure_method: phi_psi_heuristic
+      accessibility_metric: neighbor_count_proxy
+  fitness_statistics:
+    decisions:
+      statistical_test: mann_whitney_u

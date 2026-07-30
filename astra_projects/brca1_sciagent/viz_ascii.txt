@@ -1,0 +1,27 @@
+BRCA1 Fitness-Structure Trajectory (SciAgent)
+├── agent_system
+│   ├── sciagent: SciAgent 
+│   └── claude_code: Claude Code
+├── trace_capture
+│   ├── structured_provenance: Structured provenance 
+│   └── transcript_jsonl: Transcript JSONL
+├── execution_mode
+│   ├── local_docker_materialized: Local Docker plus materialization 
+│   └── local_python_cli: Local Python CLI
+├── verification_mode
+│   ├── built_in_llm_gate: Built-in verifier 
+│   └── self_reported_script_checks: Self-reported checks
+├── structure_annotation
+│   ├── structural_backend
+│   │   ├── biopython_service: Biopython service 
+│   │   └── local_python_only: Local Python only
+│   ├── secondary_structure_method
+│   │   ├── phi_psi_heuristic: Phi/psi heuristic 
+│   │   └── dssp_only: DSSP only
+│   └── accessibility_metric
+│       ├── neighbor_count_proxy: Neighbor-count proxy 
+│       └── dssp_rsa: DSSP RSA
+└── fitness_statistics
+    └── statistical_test
+        ├── mann_whitney_u: Mann-Whitney U 
+        └── t_test: t-test

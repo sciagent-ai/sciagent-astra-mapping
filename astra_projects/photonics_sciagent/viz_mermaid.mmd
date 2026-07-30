@@ -1,0 +1,71 @@
+graph TD
+        root__agent_system[Agent system]
+        root__agent_system_sciagent((SciAgent)):::default
+        root__agent_system --> root__agent_system_sciagent
+        root__agent_system_claude_code((Claude Code))
+        root__agent_system --> root__agent_system_claude_code
+        root__trace_capture[Trace capture format]
+        root__trace_capture_structured_provenance((Structured 
+provenance)):::default
+        root__trace_capture --> root__trace_capture_structured_provenance
+        root__trace_capture_stdout_jsonl((STDOUT JSONL transcript))
+        root__trace_capture --> root__trace_capture_stdout_jsonl
+        root__trace_capture_transcript_jsonl((Transcript JSONL))
+        root__trace_capture --> root__trace_capture_transcript_jsonl
+        root__execution_mode[Execution mode]
+        root__execution_mode_cluster_service_rcwa((Cluster service 
+RCWA)):::default
+        root__execution_mode --> root__execution_mode_cluster_service_rcwa
+        root__execution_mode_local_python_rcwa_loop((Local Python RCWA loop))
+        root__execution_mode --> root__execution_mode_local_python_rcwa_loop
+        root__verification_mode[Verification mode]
+        root__verification_mode_built_in_llm_gate((Built-in verifier)):::default
+        root__verification_mode --> root__verification_mode_built_in_llm_gate
+        root__verification_mode_self_reported_script_checks((Self-reported 
+checks))
+        root__verification_mode --> 
+root__verification_mode_self_reported_script_checks
+    subgraph root__target_extraction
+        root__target_extraction__target_source[Target source]
+        root__target_extraction__target_source_goodsell_reference((Goodsell-deri
+ved targets)):::default
+        root__target_extraction__target_source --> 
+root__target_extraction__target_source_goodsell_reference
+        root__target_extraction__target_source_paper_only_manual_readout((Paper-
+only manual readout))
+        root__target_extraction__target_source --> 
+root__target_extraction__target_source_paper_only_manual_readout
+    end
+    subgraph root__zone_optimization
+        root__zone_optimization__solver_engine[Solver engine]
+        root__zone_optimization__solver_engine_managed_rcwa_service((Managed 
+RCWA service)):::default
+        root__zone_optimization__solver_engine --> 
+root__zone_optimization__solver_engine_managed_rcwa_service
+        root__zone_optimization__solver_engine_local_python_rcwa((Local Python 
+RCWA))
+        root__zone_optimization__solver_engine --> 
+root__zone_optimization__solver_engine_local_python_rcwa
+        root__zone_optimization__search_strategy[Search strategy]
+        root__zone_optimization__search_strategy_multi_phase_refinement((Multi-p
+hase refinement)):::default
+        root__zone_optimization__search_strategy --> 
+root__zone_optimization__search_strategy_multi_phase_refinement
+        root__zone_optimization__search_strategy_single_pass_grid_scan((Single-p
+ass grid scan))
+        root__zone_optimization__search_strategy --> 
+root__zone_optimization__search_strategy_single_pass_grid_scan
+    end
+    subgraph root__field_efficiency_evaluation
+        root__field_efficiency_evaluation__acceptance_rule[Acceptance rule]
+        root__field_efficiency_evaluation__acceptance_rule_mfe_ge_25((MFE >= 
+25%)):::default
+        root__field_efficiency_evaluation__acceptance_rule --> 
+root__field_efficiency_evaluation__acceptance_rule_mfe_ge_25
+        root__field_efficiency_evaluation__acceptance_rule_curve_shape_only((Cur
+ve shape only))
+        root__field_efficiency_evaluation__acceptance_rule --> 
+root__field_efficiency_evaluation__acceptance_rule_curve_shape_only
+    end
+
+    classDef default fill:#90EE90

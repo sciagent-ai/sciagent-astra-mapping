@@ -1,0 +1,66 @@
+graph TD
+        root__agent_system[Agent system]
+        root__agent_system_sciagent((SciAgent)):::default
+        root__agent_system --> root__agent_system_sciagent
+        root__agent_system_claude_code((Claude Code))
+        root__agent_system --> root__agent_system_claude_code
+        root__trace_capture[Trace capture format]
+        root__trace_capture_structured_provenance((Structured 
+provenance)):::default
+        root__trace_capture --> root__trace_capture_structured_provenance
+        root__trace_capture_transcript_jsonl((Transcript JSONL))
+        root__trace_capture --> root__trace_capture_transcript_jsonl
+        root__execution_mode[Execution mode]
+        root__execution_mode_local_docker_materialized((Local Docker plus 
+materialization)):::default
+        root__execution_mode --> root__execution_mode_local_docker_materialized
+        root__execution_mode_local_python_cli((Local Python CLI))
+        root__execution_mode --> root__execution_mode_local_python_cli
+        root__verification_mode[Verification mode]
+        root__verification_mode_built_in_llm_gate((Built-in verifier)):::default
+        root__verification_mode --> root__verification_mode_built_in_llm_gate
+        root__verification_mode_self_reported_script_checks((Self-reported 
+checks))
+        root__verification_mode --> 
+root__verification_mode_self_reported_script_checks
+    subgraph root__structure_annotation
+        root__structure_annotation__structural_backend[Structural backend]
+        root__structure_annotation__structural_backend_biopython_service((Biopyt
+hon service)):::default
+        root__structure_annotation__structural_backend --> 
+root__structure_annotation__structural_backend_biopython_service
+        root__structure_annotation__structural_backend_local_python_only((Local 
+Python only))
+        root__structure_annotation__structural_backend --> 
+root__structure_annotation__structural_backend_local_python_only
+        root__structure_annotation__secondary_structure_method[Secondary 
+structure method]
+        root__structure_annotation__secondary_structure_method_phi_psi_heuristic
+((Phi/psi heuristic)):::default
+        root__structure_annotation__secondary_structure_method --> 
+root__structure_annotation__secondary_structure_method_phi_psi_heuristic
+        root__structure_annotation__secondary_structure_method_dssp_only((DSSP 
+only))
+        root__structure_annotation__secondary_structure_method --> 
+root__structure_annotation__secondary_structure_method_dssp_only
+        root__structure_annotation__accessibility_metric[Accessibility metric]
+        root__structure_annotation__accessibility_metric_neighbor_count_proxy((N
+eighbor-count proxy)):::default
+        root__structure_annotation__accessibility_metric --> 
+root__structure_annotation__accessibility_metric_neighbor_count_proxy
+        root__structure_annotation__accessibility_metric_dssp_rsa((DSSP RSA))
+        root__structure_annotation__accessibility_metric --> 
+root__structure_annotation__accessibility_metric_dssp_rsa
+    end
+    subgraph root__fitness_statistics
+        root__fitness_statistics__statistical_test[Statistical test]
+        root__fitness_statistics__statistical_test_mann_whitney_u((Mann-Whitney 
+U)):::default
+        root__fitness_statistics__statistical_test --> 
+root__fitness_statistics__statistical_test_mann_whitney_u
+        root__fitness_statistics__statistical_test_t_test((t-test))
+        root__fitness_statistics__statistical_test --> 
+root__fitness_statistics__statistical_test_t_test
+    end
+
+    classDef default fill:#90EE90

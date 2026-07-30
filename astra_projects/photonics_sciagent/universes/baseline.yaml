@@ -1,0 +1,18 @@
+id: baseline
+description: Explicit selection of the trajectory's default decisions.
+decisions:
+  agent_system: sciagent
+  trace_capture: structured_provenance
+  execution_mode: cluster_service_rcwa
+  verification_mode: built_in_llm_gate
+analyses:
+  target_extraction:
+    decisions:
+      target_source: goodsell_reference
+  zone_optimization:
+    decisions:
+      solver_engine: managed_rcwa_service
+      search_strategy: multi_phase_refinement
+  field_efficiency_evaluation:
+    decisions:
+      acceptance_rule: mfe_ge_25

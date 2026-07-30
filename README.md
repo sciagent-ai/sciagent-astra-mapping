@@ -1,0 +1,1 @@
+`README.html` redirects to `analysis/index.html`, which is the main report. `analysis/astra_schema_side_by_side.html` and `analysis/astra_beyond_provenance.html` remain as detailed appendices, `astra_projects/` contains the six ASTRA mappings, `visualizations/` contains the figures, and `trajectories/` contains the copied source runs.

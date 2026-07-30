@@ -1,0 +1,29 @@
+Photonics In-Coupler Trajectory (SciAgent)
+├── agent_system
+│   ├── sciagent: SciAgent 
+│   └── claude_code: Claude Code
+├── trace_capture
+│   ├── structured_provenance: Structured provenance 
+│   ├── stdout_jsonl: STDOUT JSONL transcript
+│   └── transcript_jsonl: Transcript JSONL
+├── execution_mode
+│   ├── cluster_service_rcwa: Cluster service RCWA 
+│   └── local_python_rcwa_loop: Local Python RCWA loop
+├── verification_mode
+│   ├── built_in_llm_gate: Built-in verifier 
+│   └── self_reported_script_checks: Self-reported checks
+├── target_extraction
+│   └── target_source
+│       ├── goodsell_reference: Goodsell-derived targets 
+│       └── paper_only_manual_readout: Paper-only manual readout
+├── zone_optimization
+│   ├── solver_engine
+│   │   ├── managed_rcwa_service: Managed RCWA service 
+│   │   └── local_python_rcwa: Local Python RCWA
+│   └── search_strategy
+│       ├── multi_phase_refinement: Multi-phase refinement 
+│       └── single_pass_grid_scan: Single-pass grid scan
+└── field_efficiency_evaluation
+    └── acceptance_rule
+        ├── mfe_ge_25: MFE >= 25% 
+        └── curve_shape_only: Curve shape only

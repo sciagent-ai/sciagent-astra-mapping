@@ -1,0 +1,119 @@
+CFD Fig. 3 KDE Trajectory (Claude Code)
+Version: 0.0.12
+
+ASTRA mapping of the June 30, 2026 Claude Code CFD reproduction. The run is 
+preserved as transcript JSONL, includes image-selection workarounds for OpenFOAM
+containers, and ends with self-reported acceptance checks from local outputs.
+
+Inputs: 3 | Outputs: 5 | Decisions: 8
+
+Inputs:
+┏━━━━━━━━━━━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ ID                 ┃ Type ┃ Description                                      ┃
+┡━━━━━━━━━━━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ source_paper       │ data │ Paper describing the datacenter CFD setup.       │
+│ trajectory_trace   │ data │ Transcript JSONL for the run.                    │
+│ task_summary_input │ data │ Final run summary emitted by the original        │
+│                    │      │ trajectory.                                      │
+└────────────────────┴──────┴──────────────────────────────────────────────────┘
+
+Outputs:
+┏━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ ID                 ┃ Type   ┃ Recipe                ┃ Description            ┃
+┡━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ trajectory_summary │ report │ cp                    │ Final run summary      │
+│                    │        │ ../../trajectories/c… │ copied from            │
+│                    │        │ {output}              │ result.txt.            │
+│ trace_manifest     │ data   │ cp                    │ Claude Code transcript │
+│                    │        │ ../../trajectories/c… │ for the trajectory.    │
+│                    │        │ {output}              │                        │
+│ result_summary     │ data   │ cp                    │ JSON summary for the   │
+│                    │        │ ../../trajectories/c… │ capped CFD             │
+│                    │        │ {output}              │ reproduction.          │
+│ kde_plot           │ figure │ cp                    │ Volume-temperature KDE │
+│                    │        │ ../../trajectories/c… │ plot for the capped    │
+│                    │        │ {output}              │ local case.            │
+│ solver_script      │ data   │ cp                    │ Top-level script used  │
+│                    │        │ ../../trajectories/c… │ to run the OpenFOAM    │
+│                    │        │ {output}              │ case locally.          │
+└────────────────────┴────────┴───────────────────────┴────────────────────────┘
+
+Decisions:
+agent_system: Agent system
+├── Rationale: The CFD reproduction task is identical, but the orchestration 
+│   layer changes how the mesh and solver lifecycle are captured.
+└── Options:
+    ├── sciagent: SciAgent - Managed OpenFOAM service with cluster lifecycle and
+    │   verifier record.
+    └── claude_code: Claude Code (default) - Interactive containerized run with 
+        transcript-only process history.
+
+trace_capture: Trace capture format
+├── Rationale: The trace format determines whether compute jobs and verifier 
+│   verdicts are first-class objects or only implicit in conversation.
+└── Options:
+    ├── structured_provenance: Structured provenance - Explicit compute_job, 
+    │   cluster, and verifier events.
+    └── transcript_jsonl: Transcript JSONL (default) - Conversation and tool-use
+        trace without native cluster or verifier objects.
+
+execution_mode: Execution mode
+├── Rationale: The CFD cases ran either on a managed service image or through 
+│   local OpenFOAM container workarounds.
+└── Options:
+    ├── cluster_service_openfoam: Cluster service OpenFOAM - Managed OpenFOAM 
+    │   image selected from the SciAgent registry.
+    └── local_containerized_openfoam: Local containerized OpenFOAM (default) - 
+        Local shell workflow using available Docker images and scripts.
+
+verification_mode: Verification mode
+├── Rationale: Acceptance can come from an explicit verifier object or from 
+│   post-hoc shell checks narrated by the agent.
+└── Options:
+    ├── built_in_llm_gate: Built-in verifier - Separate verification event with 
+    │   external evidence summary.
+    └── self_reported_script_checks: Self-reported checks (default) - 
+        Shell-derived checks summarized directly in the final answer.
+
+
+  Analysis: environment_selection
+  openfoam_environment: OpenFOAM environment
+├── Rationale: The transcript shows multiple failed pulls before using a 
+│   workable local image path.
+└── Options:
+    ├── openfoam8_paraview56: openfoam8-paraview56 (default) - Local Docker 
+    │   image pulled as part of the transcript's environment search.
+    └── openfoam_swak4foam_2012: OpenFOAM swak4Foam 2012 - Managed service image
+        that the local run did not ultimately use.
+
+
+  Analysis: mesh_and_solver
+  iteration_cap: Iteration cap
+├── Rationale: The local run explicitly accepted a 1000-iteration cap instead of
+│   waiting for full convergence.
+└── Options:
+    ├── iter_1000: 1000 iterations (default) - Cap the solver to keep the run 
+    │   within roughly one hour.
+    └── full_convergence: Full convergence - Run until the residuals fully 
+        converge.
+
+  boundary_condition_strategy: Boundary-condition strategy
+├── Rationale: The local path approximated the paper's behavior closely enough 
+│   to land inside the requested acceptance range.
+└── Options:
+    ├── local_casefile_approximation: Local case-file approximation (default) - 
+    │   Use available case files and local container behavior to approximate the
+    │   published setup.
+    └── managed_groovybc_exact_match: Managed groovyBC exact match - Require the
+        exact managed BC environment used in the service run.
+
+
+  Analysis: kde_postprocessing
+  acceptance_rule: Acceptance rule
+├── Rationale: The local run accepts the reproduction when the mean temperature 
+│   lands in [294, 298] K and the KDE shape is qualitatively correct.
+└── Options:
+    ├── mean_temp_band_and_shape: Mean-temperature band plus KDE shape (default)
+    │   - Use the user's requested range and qualitative shape agreement.
+    └── paper_exact_match: Paper exact match - Require exact reproduction of the
+        paper's 296.2 K mean and 61,927 cells.

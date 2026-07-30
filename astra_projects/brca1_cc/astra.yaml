@@ -1,0 +1,221 @@
+version: 0.0.12
+name: BRCA1 Fitness-Structure Trajectory (Claude Code)
+description: ASTRA mapping of the July 1, 2026 Claude Code BRCA1 analysis. The run
+  is captured as transcript JSONL, includes local file edits, re-runs after switching
+  to freesasa-based RSA, and ends with self-reported verification.
+tags:
+- brca1
+- bioinformatics
+- claude_code
+- trajectory
+- astra
+inputs:
+- id: fitness_data
+  type: data
+  description: Deep mutational scanning scores for BRCA1 variants.
+  source: ../../trajectories/brca1_cc/project/_data/BRCA1_HUMAN_Findlay_2018.csv
+- id: structure_model
+  type: data
+  description: AlphaFold structure model for BRCA1.
+  source: ../../trajectories/brca1_cc/project/_data/AF-P38398-F1-model_v6.pdb
+- id: trajectory_trace
+  type: data
+  description: Transcript JSONL for the run.
+  source: ../../trajectories/brca1_cc/claude_transcript.jsonl
+- id: task_summary_input
+  type: data
+  description: Final run summary emitted by the original trajectory.
+  source: ../../trajectories/brca1_cc/result.txt
+outputs:
+- id: trajectory_summary
+  type: report
+  description: Final run summary copied from result.txt.
+  recipe:
+    command: cp ../../trajectories/brca1_cc/result.txt {output}
+- id: trace_manifest
+  type: data
+  description: Claude Code transcript for the trajectory.
+  recipe:
+    command: cp ../../trajectories/brca1_cc/claude_transcript.jsonl {output}
+- id: merged_table
+  type: data
+  description: Per-mutation structural annotation table.
+  recipe:
+    command: cp ../../trajectories/brca1_cc/project/_outputs/brca1_fitness_structure.csv
+      {output}
+- id: fitness_plot
+  type: figure
+  description: Fitness versus sequence position plot.
+  recipe:
+    command: cp ../../trajectories/brca1_cc/project/_outputs/fitness_vs_position.png
+      {output}
+- id: rsa_plot
+  type: figure
+  description: Accessibility-stratified fitness plot.
+  recipe:
+    command: cp ../../trajectories/brca1_cc/project/_outputs/fitness_by_rsa.png {output}
+decisions:
+  agent_system:
+    label: Agent system
+    rationale: The BRCA1 task is comparable across systems, but each harness exposes
+      different execution details.
+    default: claude_code
+    options:
+      sciagent:
+        label: SciAgent
+        description: Structured provenance plus service search and verifier events.
+      claude_code:
+        label: Claude Code
+        description: Interactive transcript with local file edits and shell commands.
+  trace_capture:
+    label: Trace capture format
+    rationale: Trace format determines whether we can recover subagent, verifier,
+      and exact tool boundaries cleanly.
+    default: transcript_jsonl
+    options:
+      structured_provenance:
+        label: Structured provenance
+        description: Explicit event kinds for tools, compute, and verification.
+      transcript_jsonl:
+        label: Transcript JSONL
+        description: Message-oriented trace with tool-use records embedded in assistant
+          messages.
+  execution_mode:
+    label: Execution mode
+    rationale: The structural analysis ran in different compute environments, which
+      affects reproducibility and artifact lineage.
+    default: local_python_cli
+    options:
+      local_docker_materialized:
+        label: Local Docker plus materialization
+        description: Compute completed locally in Docker before workspace materialization.
+      local_python_cli:
+        label: Local Python CLI
+        description: Single-machine Python analysis and plotting inside the workspace.
+  verification_mode:
+    label: Verification mode
+    rationale: One run has an explicit verifier verdict; the other relies on scripted
+      checks reported in the transcript.
+    default: self_reported_script_checks
+    options:
+      built_in_llm_gate:
+        label: Built-in verifier
+        description: Separate verification object with cited evidence.
+      self_reported_script_checks:
+        label: Self-reported checks
+        description: Terminal output and final summary provide the acceptance checks.
+findings:
+  buried_residues_are_less_tolerant:
+    id: buried_residues_are_less_tolerant
+    claim: Buried BRCA1 residues were much less mutation-tolerant than exposed residues,
+      with a reported p-value of 1.33e-53.
+    created_at: '2026-07-01T02:59:03.679Z'
+    derived: true
+    evidence:
+    - id: ev_buried_residues_are_less_tolerant
+      artifact: trajectory_summary
+  trace_preserves_edit_and_rerun_loop:
+    id: trace_preserves_edit_and_rerun_loop
+    claim: 'The transcript preserves an important method-change step: the RSA calculation
+      was revised and the analysis rerun after the initial pass.'
+    created_at: '2026-07-01T02:59:03.679Z'
+    derived: true
+    evidence:
+    - id: ev_trace_preserves_edit_and_rerun_loop
+      artifact: trace_manifest
+analyses:
+  script_authoring:
+    description: Draft and refine the local BRCA1 analysis script inside the workspace.
+    inputs:
+    - id: trace_for_script
+      type: data
+      description: Transcript showing local authoring and shell inspection.
+      source: ../../trajectories/brca1_cc/claude_transcript.jsonl
+    outputs:
+    - id: analysis_script
+      type: data
+      description: Local BRCA1 analysis script.
+      recipe:
+        command: cp ../../trajectories/brca1_cc/project/analyze_brca1.py {output}
+    decisions:
+      structural_backend:
+        label: Structural backend
+        rationale: The run stayed entirely in the local Python environment rather
+          than delegating to a service image.
+        default: local_python_only
+        options:
+          local_python_only:
+            label: Local Python only
+            description: Run the structural analysis directly in the project environment.
+          biopython_service:
+            label: Biopython service
+            description: Use a dedicated remote or containerized service image.
+  reanalysis_with_freesasa:
+    description: Switch the solvent-accessibility implementation and rerun the analysis
+      to improve structural fidelity.
+    inputs:
+    - id: trace_for_rsa_switch
+      type: data
+      description: Transcript showing the freesasa patch and rerun.
+      source: ../../trajectories/brca1_cc/claude_transcript.jsonl
+    outputs:
+    - id: rsa_plot_stage
+      type: figure
+      description: Accessibility plot after the freesasa-based rerun.
+      recipe:
+        command: cp ../../trajectories/brca1_cc/project/_outputs/fitness_by_rsa.png
+          {output}
+    decisions:
+      accessibility_metric:
+        label: Accessibility metric
+        rationale: The final accepted run uses freesasa-derived accessibility bins
+          instead of the earlier placeholder approach.
+        default: freesasa_three_bin
+        options:
+          freesasa_three_bin:
+            label: freesasa three-bin RSA
+            description: 'Use freesasa and three accessibility bins: buried, intermediate,
+              exposed.'
+          neighbor_count_proxy:
+            label: Neighbor-count proxy
+            description: Approximate accessibility from local packing alone.
+      secondary_structure_method:
+        label: Secondary structure method
+        rationale: The final transcript reports helix, sheet, and coil/loop assignments
+          derived from local geometric analysis.
+        default: phi_psi_with_loop_bin
+        options:
+          phi_psi_with_loop_bin:
+            label: Phi/psi with loop bin
+            description: Classify helix, sheet, and coil/loop states from geometry.
+          dssp_only:
+            label: DSSP only
+            description: Require DSSP labels for all residues.
+  buried_vs_exposed_test:
+    description: Evaluate the statistical separation between buried and exposed mutation
+      effects in the accepted rerun.
+    inputs:
+    - id: trace_for_stats
+      type: data
+      description: Transcript covering the final verification step.
+      source: ../../trajectories/brca1_cc/claude_transcript.jsonl
+    outputs:
+    - id: domain_plot_stage
+      type: figure
+      description: Domain-level fitness comparison plot.
+      recipe:
+        command: cp ../../trajectories/brca1_cc/project/_outputs/fitness_by_domain.png
+          {output}
+    decisions:
+      statistical_test:
+        label: Statistical test
+        rationale: The final summary reports a t-statistic and p-value for the buried
+          versus exposed comparison.
+        default: t_test_buried_vs_exposed
+        options:
+          t_test_buried_vs_exposed:
+            label: t-test
+            description: Parametric comparison with reported t-statistic and p-value.
+          mann_whitney_u:
+            label: Mann-Whitney U
+            description: Non-parametric distribution comparison.

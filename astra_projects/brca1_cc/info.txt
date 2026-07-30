@@ -1,0 +1,118 @@
+BRCA1 Fitness-Structure Trajectory (Claude Code)
+Version: 0.0.12
+
+ASTRA mapping of the July 1, 2026 Claude Code BRCA1 analysis. The run is 
+captured as transcript JSONL, includes local file edits, re-runs after switching
+to freesasa-based RSA, and ends with self-reported verification.
+
+Inputs: 4 | Outputs: 5 | Decisions: 8
+
+Inputs:
+┏━━━━━━━━━━━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ ID                 ┃ Type ┃ Description                                      ┃
+┡━━━━━━━━━━━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ fitness_data       │ data │ Deep mutational scanning scores for BRCA1        │
+│                    │      │ variants.                                        │
+│ structure_model    │ data │ AlphaFold structure model for BRCA1.             │
+│ trajectory_trace   │ data │ Transcript JSONL for the run.                    │
+│ task_summary_input │ data │ Final run summary emitted by the original        │
+│                    │      │ trajectory.                                      │
+└────────────────────┴──────┴──────────────────────────────────────────────────┘
+
+Outputs:
+┏━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ ID                 ┃ Type   ┃ Recipe                 ┃ Description           ┃
+┡━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━┩
+│ trajectory_summary │ report │ cp                     │ Final run summary     │
+│                    │        │ ../../trajectories/br… │ copied from           │
+│                    │        │ {output}               │ result.txt.           │
+│ trace_manifest     │ data   │ cp                     │ Claude Code           │
+│                    │        │ ../../trajectories/br… │ transcript for the    │
+│                    │        │ {output}               │ trajectory.           │
+│ merged_table       │ data   │ cp                     │ Per-mutation          │
+│                    │        │ ../../trajectories/br… │ structural annotation │
+│                    │        │ {output}               │ table.                │
+│ fitness_plot       │ figure │ cp                     │ Fitness versus        │
+│                    │        │ ../../trajectories/br… │ sequence position     │
+│                    │        │ {output}               │ plot.                 │
+│ rsa_plot           │ figure │ cp                     │ Accessibility-strati… │
+│                    │        │ ../../trajectories/br… │ fitness plot.         │
+│                    │        │ {output}               │                       │
+└────────────────────┴────────┴────────────────────────┴───────────────────────┘
+
+Decisions:
+agent_system: Agent system
+├── Rationale: The BRCA1 task is comparable across systems, but each harness 
+│   exposes different execution details.
+└── Options:
+    ├── sciagent: SciAgent - Structured provenance plus service search and 
+    │   verifier events.
+    └── claude_code: Claude Code (default) - Interactive transcript with local 
+        file edits and shell commands.
+
+trace_capture: Trace capture format
+├── Rationale: Trace format determines whether we can recover subagent, 
+│   verifier, and exact tool boundaries cleanly.
+└── Options:
+    ├── structured_provenance: Structured provenance - Explicit event kinds for 
+    │   tools, compute, and verification.
+    └── transcript_jsonl: Transcript JSONL (default) - Message-oriented trace 
+        with tool-use records embedded in assistant messages.
+
+execution_mode: Execution mode
+├── Rationale: The structural analysis ran in different compute environments, 
+│   which affects reproducibility and artifact lineage.
+└── Options:
+    ├── local_docker_materialized: Local Docker plus materialization - Compute 
+    │   completed locally in Docker before workspace materialization.
+    └── local_python_cli: Local Python CLI (default) - Single-machine Python 
+        analysis and plotting inside the workspace.
+
+verification_mode: Verification mode
+├── Rationale: One run has an explicit verifier verdict; the other relies on 
+│   scripted checks reported in the transcript.
+└── Options:
+    ├── built_in_llm_gate: Built-in verifier - Separate verification object with
+    │   cited evidence.
+    └── self_reported_script_checks: Self-reported checks (default) - Terminal 
+        output and final summary provide the acceptance checks.
+
+
+  Analysis: script_authoring
+  structural_backend: Structural backend
+├── Rationale: The run stayed entirely in the local Python environment rather 
+│   than delegating to a service image.
+└── Options:
+    ├── local_python_only: Local Python only (default) - Run the structural 
+    │   analysis directly in the project environment.
+    └── biopython_service: Biopython service - Use a dedicated remote or 
+        containerized service image.
+
+
+  Analysis: reanalysis_with_freesasa
+  accessibility_metric: Accessibility metric
+├── Rationale: The final accepted run uses freesasa-derived accessibility bins 
+│   instead of the earlier placeholder approach.
+└── Options:
+    ├── freesasa_three_bin: freesasa three-bin RSA (default) - Use freesasa and 
+    │   three accessibility bins: buried, intermediate, exposed.
+    └── neighbor_count_proxy: Neighbor-count proxy - Approximate accessibility 
+        from local packing alone.
+
+  secondary_structure_method: Secondary structure method
+├── Rationale: The final transcript reports helix, sheet, and coil/loop 
+│   assignments derived from local geometric analysis.
+└── Options:
+    ├── phi_psi_with_loop_bin: Phi/psi with loop bin (default) - Classify helix,
+    │   sheet, and coil/loop states from geometry.
+    └── dssp_only: DSSP only - Require DSSP labels for all residues.
+
+
+  Analysis: buried_vs_exposed_test
+  statistical_test: Statistical test
+├── Rationale: The final summary reports a t-statistic and p-value for the 
+│   buried versus exposed comparison.
+└── Options:
+    ├── t_test_buried_vs_exposed: t-test (default) - Parametric comparison with 
+    │   reported t-statistic and p-value.
+    └── mann_whitney_u: Mann-Whitney U - Non-parametric distribution comparison.

@@ -1,0 +1,223 @@
+version: 0.0.12
+name: CFD Fig. 3 KDE Trajectory (Claude Code)
+description: ASTRA mapping of the June 30, 2026 Claude Code CFD reproduction. The
+  run is preserved as transcript JSONL, includes image-selection workarounds for OpenFOAM
+  containers, and ends with self-reported acceptance checks from local outputs.
+tags:
+- cfd
+- openfoam
+- claude_code
+- trajectory
+- astra
+inputs:
+- id: source_paper
+  type: data
+  description: Paper describing the datacenter CFD setup.
+  source: ../../trajectories/cfd_cc/project/Manuscript.pdf
+- id: trajectory_trace
+  type: data
+  description: Transcript JSONL for the run.
+  source: ../../trajectories/cfd_cc/claude_transcript.jsonl
+- id: task_summary_input
+  type: data
+  description: Final run summary emitted by the original trajectory.
+  source: ../../trajectories/cfd_cc/result.txt
+outputs:
+- id: trajectory_summary
+  type: report
+  description: Final run summary copied from result.txt.
+  recipe:
+    command: cp ../../trajectories/cfd_cc/result.txt {output}
+- id: trace_manifest
+  type: data
+  description: Claude Code transcript for the trajectory.
+  recipe:
+    command: cp ../../trajectories/cfd_cc/claude_transcript.jsonl {output}
+- id: result_summary
+  type: data
+  description: JSON summary for the capped CFD reproduction.
+  recipe:
+    command: cp ../../trajectories/cfd_cc/project/_outputs/result.json {output}
+- id: kde_plot
+  type: figure
+  description: Volume-temperature KDE plot for the capped local case.
+  recipe:
+    command: cp ../../trajectories/cfd_cc/project/_outputs/fig3_kde.png {output}
+- id: solver_script
+  type: data
+  description: Top-level script used to run the OpenFOAM case locally.
+  recipe:
+    command: cp ../../trajectories/cfd_cc/project/run_openfoam.sh {output}
+decisions:
+  agent_system:
+    label: Agent system
+    rationale: The CFD reproduction task is identical, but the orchestration layer
+      changes how the mesh and solver lifecycle are captured.
+    default: claude_code
+    options:
+      sciagent:
+        label: SciAgent
+        description: Managed OpenFOAM service with cluster lifecycle and verifier
+          record.
+      claude_code:
+        label: Claude Code
+        description: Interactive containerized run with transcript-only process history.
+  trace_capture:
+    label: Trace capture format
+    rationale: The trace format determines whether compute jobs and verifier verdicts
+      are first-class objects or only implicit in conversation.
+    default: transcript_jsonl
+    options:
+      structured_provenance:
+        label: Structured provenance
+        description: Explicit compute_job, cluster, and verifier events.
+      transcript_jsonl:
+        label: Transcript JSONL
+        description: Conversation and tool-use trace without native cluster or verifier
+          objects.
+  execution_mode:
+    label: Execution mode
+    rationale: The CFD cases ran either on a managed service image or through local
+      OpenFOAM container workarounds.
+    default: local_containerized_openfoam
+    options:
+      cluster_service_openfoam:
+        label: Cluster service OpenFOAM
+        description: Managed OpenFOAM image selected from the SciAgent registry.
+      local_containerized_openfoam:
+        label: Local containerized OpenFOAM
+        description: Local shell workflow using available Docker images and scripts.
+  verification_mode:
+    label: Verification mode
+    rationale: Acceptance can come from an explicit verifier object or from post-hoc
+      shell checks narrated by the agent.
+    default: self_reported_script_checks
+    options:
+      built_in_llm_gate:
+        label: Built-in verifier
+        description: Separate verification event with external evidence summary.
+      self_reported_script_checks:
+        label: Self-reported checks
+        description: Shell-derived checks summarized directly in the final answer.
+findings:
+  fig3_reproduced_in_range:
+    id: fig3_reproduced_in_range
+    claim: The local CFD run stayed within the requested acceptance band at 295.333
+      K mean temperature and 60,977 cells.
+    created_at: '2026-06-30T20:55:50.595Z'
+    derived: true
+    evidence:
+    - id: ev_fig3_reproduced_in_range
+      artifact: result_summary
+  trace_shows_environment_workarounds:
+    id: trace_shows_environment_workarounds
+    claim: 'The transcript exposes a useful environment-recovery pattern: multiple
+      OpenFOAM image attempts were tried before settling on a workable local path.'
+    created_at: '2026-06-30T20:55:50.595Z'
+    derived: true
+    evidence:
+    - id: ev_trace_shows_environment_workarounds
+      artifact: trace_manifest
+analyses:
+  environment_selection:
+    description: Inspect the manuscript and case files, then find a local OpenFOAM
+      image that can run the reproduction.
+    inputs:
+    - id: paper_for_setup
+      type: data
+      description: Source paper for the CFD setup.
+      source: ../../trajectories/cfd_cc/project/Manuscript.pdf
+    - id: trace_for_environment
+      type: data
+      description: Transcript covering image selection and case inspection.
+      source: ../../trajectories/cfd_cc/claude_transcript.jsonl
+    outputs:
+    - id: solver_script_stage
+      type: data
+      description: Local solver script used by the accepted path.
+      recipe:
+        command: cp ../../trajectories/cfd_cc/project/run_openfoam.sh {output}
+    decisions:
+      openfoam_environment:
+        label: OpenFOAM environment
+        rationale: The transcript shows multiple failed pulls before using a workable
+          local image path.
+        default: openfoam8_paraview56
+        options:
+          openfoam8_paraview56:
+            label: openfoam8-paraview56
+            description: Local Docker image pulled as part of the transcript's environment
+              search.
+          openfoam_swak4foam_2012:
+            label: OpenFOAM swak4Foam 2012
+            description: Managed service image that the local run did not ultimately
+              use.
+  mesh_and_solver:
+    description: Run the local OpenFOAM case with the capped iteration budget and
+      accept the slight metric offset from the paper.
+    inputs:
+    - id: trace_for_solver
+      type: data
+      description: Transcript covering the solver and post-processing commands.
+      source: ../../trajectories/cfd_cc/claude_transcript.jsonl
+    outputs:
+    - id: run_all_script
+      type: data
+      description: OpenFOAM Allrun script from the accepted local case.
+      recipe:
+        command: cp ../../trajectories/cfd_cc/project/run/Allrun {output}
+    decisions:
+      iteration_cap:
+        label: Iteration cap
+        rationale: The local run explicitly accepted a 1000-iteration cap instead
+          of waiting for full convergence.
+        default: iter_1000
+        options:
+          iter_1000:
+            label: 1000 iterations
+            description: Cap the solver to keep the run within roughly one hour.
+          full_convergence:
+            label: Full convergence
+            description: Run until the residuals fully converge.
+      boundary_condition_strategy:
+        label: Boundary-condition strategy
+        rationale: The local path approximated the paper's behavior closely enough
+          to land inside the requested acceptance range.
+        default: local_casefile_approximation
+        options:
+          local_casefile_approximation:
+            label: Local case-file approximation
+            description: Use available case files and local container behavior to
+              approximate the published setup.
+          managed_groovybc_exact_match:
+            label: Managed groovyBC exact match
+            description: Require the exact managed BC environment used in the service
+              run.
+  kde_postprocessing:
+    description: Render the KDE and summarize the final acceptance checks from local
+      output files.
+    inputs:
+    - id: trace_for_postprocessing
+      type: data
+      description: Transcript covering the final checks.
+      source: ../../trajectories/cfd_cc/claude_transcript.jsonl
+    outputs:
+    - id: kde_plot_stage
+      type: figure
+      description: Stage-level KDE plot.
+      recipe:
+        command: cp ../../trajectories/cfd_cc/project/_outputs/fig3_kde.png {output}
+    decisions:
+      acceptance_rule:
+        label: Acceptance rule
+        rationale: The local run accepts the reproduction when the mean temperature
+          lands in [294, 298] K and the KDE shape is qualitatively correct.
+        default: mean_temp_band_and_shape
+        options:
+          mean_temp_band_and_shape:
+            label: Mean-temperature band plus KDE shape
+            description: Use the user's requested range and qualitative shape agreement.
+          paper_exact_match:
+            label: Paper exact match
+            description: Require exact reproduction of the paper's 296.2 K mean and
+              61,927 cells.

@@ -1,0 +1,296 @@
+{
+  "structure_metrics": [
+    {
+      "slug": "photonics_sciagent",
+      "task": "photonics",
+      "system": "SciAgent",
+      "label": "photonics\nsciagent",
+      "analyses": 3,
+      "root_decisions": 4,
+      "analysis_decisions": 4,
+      "total_decisions": 8,
+      "top_outputs": 5,
+      "stage_outputs": 5,
+      "total_outputs": 10,
+      "data_outputs": 7,
+      "figure_outputs": 2,
+      "report_outputs": 1,
+      "findings": 2,
+      "evidence_links": 2
+    },
+    {
+      "slug": "photonics_cc",
+      "task": "photonics",
+      "system": "Claude Code",
+      "label": "photonics\nclaude_code",
+      "analyses": 3,
+      "root_decisions": 4,
+      "analysis_decisions": 4,
+      "total_decisions": 8,
+      "top_outputs": 6,
+      "stage_outputs": 3,
+      "total_outputs": 9,
+      "data_outputs": 5,
+      "figure_outputs": 3,
+      "report_outputs": 1,
+      "findings": 2,
+      "evidence_links": 2
+    },
+    {
+      "slug": "brca1_sciagent",
+      "task": "brca1",
+      "system": "SciAgent",
+      "label": "brca1\nsciagent",
+      "analyses": 2,
+      "root_decisions": 4,
+      "analysis_decisions": 4,
+      "total_decisions": 8,
+      "top_outputs": 5,
+      "stage_outputs": 2,
+      "total_outputs": 7,
+      "data_outputs": 5,
+      "figure_outputs": 1,
+      "report_outputs": 1,
+      "findings": 2,
+      "evidence_links": 2
+    },
+    {
+      "slug": "brca1_cc",
+      "task": "brca1",
+      "system": "Claude Code",
+      "label": "brca1\nclaude_code",
+      "analyses": 3,
+      "root_decisions": 4,
+      "analysis_decisions": 4,
+      "total_decisions": 8,
+      "top_outputs": 5,
+      "stage_outputs": 3,
+      "total_outputs": 8,
+      "data_outputs": 3,
+      "figure_outputs": 4,
+      "report_outputs": 1,
+      "findings": 2,
+      "evidence_links": 2
+    },
+    {
+      "slug": "cfd_sciagent",
+      "task": "cfd",
+      "system": "SciAgent",
+      "label": "cfd\nsciagent",
+      "analyses": 3,
+      "root_decisions": 4,
+      "analysis_decisions": 5,
+      "total_decisions": 9,
+      "top_outputs": 5,
+      "stage_outputs": 3,
+      "total_outputs": 8,
+      "data_outputs": 5,
+      "figure_outputs": 2,
+      "report_outputs": 1,
+      "findings": 2,
+      "evidence_links": 2
+    },
+    {
+      "slug": "cfd_cc",
+      "task": "cfd",
+      "system": "Claude Code",
+      "label": "cfd\nclaude_code",
+      "analyses": 3,
+      "root_decisions": 4,
+      "analysis_decisions": 4,
+      "total_decisions": 8,
+      "top_outputs": 5,
+      "stage_outputs": 3,
+      "total_outputs": 8,
+      "data_outputs": 5,
+      "figure_outputs": 2,
+      "report_outputs": 1,
+      "findings": 2,
+      "evidence_links": 2
+    }
+  ],
+  "structure_summary": {
+    "by_system": {
+      "SciAgent": {
+        "analyses": 2.67,
+        "root_decisions": 4.0,
+        "analysis_decisions": 4.33,
+        "total_decisions": 8.33,
+        "top_outputs": 5.0,
+        "stage_outputs": 3.33,
+        "total_outputs": 8.33,
+        "data_outputs": 5.67,
+        "figure_outputs": 1.67,
+        "report_outputs": 1.0,
+        "findings": 2.0,
+        "evidence_links": 2.0
+      },
+      "Claude Code": {
+        "analyses": 3.0,
+        "root_decisions": 4.0,
+        "analysis_decisions": 4.0,
+        "total_decisions": 8.0,
+        "top_outputs": 5.33,
+        "stage_outputs": 3.0,
+        "total_outputs": 8.33,
+        "data_outputs": 4.33,
+        "figure_outputs": 3.0,
+        "report_outputs": 1.0,
+        "findings": 2.0,
+        "evidence_links": 2.0
+      }
+    }
+  },
+  "task_sections": [
+    {
+      "task": "Photonics",
+      "summary": "ASTRA makes the photonics runs comparable as alternative optimization programs: one service-oriented and one local-scripted, with clearly different search and acceptance framing.",
+      "sciagent_slug": "photonics_sciagent",
+      "cc_slug": "photonics_cc",
+      "rows": [
+        {
+          "label": "Execution mode",
+          "sciagent_value": "Cluster service RCWA",
+          "cc_value": "Local Python RCWA loop",
+          "sciagent_rationale": "The trace shows whether the run depended on managed compute services or local iterative scripting.",
+          "cc_rationale": "The trace shows whether the run depended on managed compute services or local iterative scripting."
+        },
+        {
+          "label": "Verification mode",
+          "sciagent_value": "Built-in verifier",
+          "cc_value": "Self-reported checks",
+          "sciagent_rationale": "The post-run trust signal differs between explicit verifier objects and self-reported checks in the transcript.",
+          "cc_rationale": "The post-run trust signal differs between explicit verifier objects and self-reported checks in the transcript."
+        },
+        {
+          "label": "Target source",
+          "sciagent_value": "Goodsell-derived targets",
+          "cc_value": "Paper direct extraction",
+          "sciagent_rationale": "The run explicitly recovered Fig. 2(e) targets from the primary paper and referenced literature.",
+          "cc_rationale": "The run extracted targets directly from the paper before optimization."
+        },
+        {
+          "label": "Solver or backend",
+          "sciagent_value": "Managed RCWA service",
+          "cc_value": "Local Python RCWA",
+          "sciagent_rationale": "The trajectory searched the service registry for an S4/RCWA environment and ran the optimization there.",
+          "cc_rationale": "The run used locally authored Python scripts rather than a managed RCWA service."
+        },
+        {
+          "label": "Search strategy",
+          "sciagent_value": "Multi-phase refinement",
+          "cc_value": "Two-pass merit optimization",
+          "sciagent_rationale": "The run used multiple phase scripts and refinements rather than a single coarse pass.",
+          "cc_rationale": "The final summary attributes success to two optimization passes with an explicit merit term for back-diffraction."
+        },
+        {
+          "label": "Acceptance or optimization emphasis",
+          "sciagent_value": "MFE >= 25%",
+          "cc_value": "Suppress back-diffraction",
+          "sciagent_rationale": "The task was considered successful only if minimum field efficiency stayed at or above 25%.",
+          "cc_rationale": "The optimization explicitly penalized R[-1,0] back-diffraction to recover field efficiency."
+        }
+      ]
+    },
+    {
+      "task": "BRCA1",
+      "summary": "ASTRA shows that the BRCA1 runs differ not just in trace style but in structural backend, accessibility metric, and statistical framing.",
+      "sciagent_slug": "brca1_sciagent",
+      "cc_slug": "brca1_cc",
+      "rows": [
+        {
+          "label": "Execution mode",
+          "sciagent_value": "Local Docker plus materialization",
+          "cc_value": "Local Python CLI",
+          "sciagent_rationale": "The structural analysis ran in different compute environments, which affects reproducibility and artifact lineage.",
+          "cc_rationale": "The structural analysis ran in different compute environments, which affects reproducibility and artifact lineage."
+        },
+        {
+          "label": "Verification mode",
+          "sciagent_value": "Built-in verifier",
+          "cc_value": "Self-reported checks",
+          "sciagent_rationale": "One run has an explicit verifier verdict; the other relies on scripted checks reported in the transcript.",
+          "cc_rationale": "One run has an explicit verifier verdict; the other relies on scripted checks reported in the transcript."
+        },
+        {
+          "label": "Structural backend",
+          "sciagent_value": "Biopython service",
+          "cc_value": "Local Python only",
+          "sciagent_rationale": "The run searched for a dedicated structural-bioinformatics service and used that environment for computation.",
+          "cc_rationale": "The run stayed entirely in the local Python environment rather than delegating to a service image."
+        },
+        {
+          "label": "Secondary structure method",
+          "sciagent_value": "Phi/psi heuristic",
+          "cc_value": "Phi/psi with loop bin",
+          "sciagent_rationale": "The trajectory requested a phi/psi-based secondary structure classification from the structure model.",
+          "cc_rationale": "The final transcript reports helix, sheet, and coil/loop assignments derived from local geometric analysis."
+        },
+        {
+          "label": "Accessibility metric",
+          "sciagent_value": "Neighbor-count proxy",
+          "cc_value": "freesasa three-bin RSA",
+          "sciagent_rationale": "The final run used a neighbor-count proxy for relative solvent accessibility when DSSP was unavailable.",
+          "cc_rationale": "The final accepted run uses freesasa-derived accessibility bins instead of the earlier placeholder approach."
+        },
+        {
+          "label": "Statistical test",
+          "sciagent_value": "Mann-Whitney U",
+          "cc_value": "t-test",
+          "sciagent_rationale": "The run requested a Mann-Whitney U test for buried versus exposed fitness differences.",
+          "cc_rationale": "The final summary reports a t-statistic and p-value for the buried versus exposed comparison."
+        }
+      ]
+    },
+    {
+      "task": "CFD",
+      "summary": "ASTRA turns the CFD runs into side-by-side execution plans that expose environment choice, numerical strategy, and acceptance logic in a common form.",
+      "sciagent_slug": "cfd_sciagent",
+      "cc_slug": "cfd_cc",
+      "rows": [
+        {
+          "label": "Execution mode",
+          "sciagent_value": "Cluster service OpenFOAM",
+          "cc_value": "Local containerized OpenFOAM",
+          "sciagent_rationale": "The CFD cases ran either on a managed service image or through local OpenFOAM container workarounds.",
+          "cc_rationale": "The CFD cases ran either on a managed service image or through local OpenFOAM container workarounds."
+        },
+        {
+          "label": "Verification mode",
+          "sciagent_value": "Built-in verifier",
+          "cc_value": "Self-reported checks",
+          "sciagent_rationale": "Acceptance can come from an explicit verifier object or from post-hoc shell checks narrated by the agent.",
+          "cc_rationale": "Acceptance can come from an explicit verifier object or from post-hoc shell checks narrated by the agent."
+        },
+        {
+          "label": "OpenFOAM environment",
+          "sciagent_value": "OpenFOAM swak4Foam 2012",
+          "cc_value": "openfoam8-paraview56",
+          "sciagent_rationale": "The run explicitly selected a matched swak4Foam-enabled image from the service registry.",
+          "cc_rationale": "The transcript shows multiple failed pulls before using a workable local image path."
+        },
+        {
+          "label": "Iteration policy",
+          "sciagent_value": "1000 iterations",
+          "cc_value": "1000 iterations",
+          "sciagent_rationale": "The trajectory intentionally capped the SIMPLE iterations at 1000 to control runtime.",
+          "cc_rationale": "The local run explicitly accepted a 1000-iteration cap instead of waiting for full convergence."
+        },
+        {
+          "label": "Numerical strategy",
+          "sciagent_value": "buoyantBoussinesqSimpleFoam",
+          "cc_value": "Local case-file approximation",
+          "sciagent_rationale": "The run reproduced the steady Boussinesq case with buoyantBoussinesqSimpleFoam.",
+          "cc_rationale": "The local path approximated the paper's behavior closely enough to land inside the requested acceptance range."
+        },
+        {
+          "label": "Post-processing or acceptance logic",
+          "sciagent_value": "covariance_factor=0.1",
+          "cc_value": "Mean-temperature band plus KDE shape",
+          "sciagent_rationale": "The post-processing step uses the paper's stated covariance_factor=0.1.",
+          "cc_rationale": "The local run accepts the reproduction when the mean temperature lands in [294, 298] K and the KDE shape is qualitatively correct."
+        }
+      ]
+    }
+  ]
+}

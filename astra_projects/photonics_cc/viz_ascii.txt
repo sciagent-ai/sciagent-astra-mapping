@@ -1,0 +1,29 @@
+Photonics In-Coupler Trajectory (Claude Code)
+├── agent_system
+│   ├── sciagent: SciAgent
+│   └── claude_code: Claude Code 
+├── trace_capture
+│   ├── structured_provenance: Structured provenance
+│   ├── stdout_jsonl: STDOUT JSONL transcript 
+│   └── transcript_jsonl: Transcript JSONL
+├── execution_mode
+│   ├── cluster_service_rcwa: Cluster service RCWA
+│   └── local_python_rcwa_loop: Local Python RCWA loop 
+├── verification_mode
+│   ├── built_in_llm_gate: Built-in verifier
+│   └── self_reported_script_checks: Self-reported checks 
+├── paper_extraction
+│   └── target_source
+│       ├── paper_direct_extraction: Paper direct extraction 
+│       └── precomputed_target_file: Precomputed target file
+├── local_rcwa_modeling
+│   └── solver_engine
+│       ├── local_python_rcwa: Local Python RCWA 
+│       └── managed_rcwa_service: Managed RCWA service
+└── mfe_optimization
+    ├── search_strategy
+    │   ├── two_pass_merit_optimization: Two-pass merit optimization 
+    │   └── single_pass_fit: Single-pass fit
+    └── loss_emphasis
+        ├── suppress_back_diffraction: Suppress back-diffraction 
+        └── match_target_curves_only: Match target curves only

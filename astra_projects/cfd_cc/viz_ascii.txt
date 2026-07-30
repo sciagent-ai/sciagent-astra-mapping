@@ -1,0 +1,28 @@
+CFD Fig. 3 KDE Trajectory (Claude Code)
+├── agent_system
+│   ├── sciagent: SciAgent
+│   └── claude_code: Claude Code 
+├── trace_capture
+│   ├── structured_provenance: Structured provenance
+│   └── transcript_jsonl: Transcript JSONL 
+├── execution_mode
+│   ├── cluster_service_openfoam: Cluster service OpenFOAM
+│   └── local_containerized_openfoam: Local containerized OpenFOAM 
+├── verification_mode
+│   ├── built_in_llm_gate: Built-in verifier
+│   └── self_reported_script_checks: Self-reported checks 
+├── environment_selection
+│   └── openfoam_environment
+│       ├── openfoam8_paraview56: openfoam8-paraview56 
+│       └── openfoam_swak4foam_2012: OpenFOAM swak4Foam 2012
+├── mesh_and_solver
+│   ├── iteration_cap
+│   │   ├── iter_1000: 1000 iterations 
+│   │   └── full_convergence: Full convergence
+│   └── boundary_condition_strategy
+│       ├── local_casefile_approximation: Local case-file approximation 
+│       └── managed_groovybc_exact_match: Managed groovyBC exact match
+└── kde_postprocessing
+    └── acceptance_rule
+        ├── mean_temp_band_and_shape: Mean-temperature band plus KDE shape 
+        └── paper_exact_match: Paper exact match

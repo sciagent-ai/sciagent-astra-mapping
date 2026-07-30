@@ -1,0 +1,55 @@
+{
+  "overall_counts": {
+    "SciAgent": {
+      "direct": 15,
+      "artifact": 3
+    },
+    "Claude Code": {
+      "direct": 3,
+      "inferred": 10,
+      "missing": 2,
+      "artifact": 3
+    }
+  },
+  "overall_mean_score": {
+    "SciAgent": 2.83,
+    "Claude Code": 1.39
+  },
+  "task_counts": {
+    "Photonics": {
+      "SciAgent": {
+        "direct": 5,
+        "artifact": 1
+      },
+      "Claude Code": {
+        "direct": 1,
+        "inferred": 3,
+        "missing": 1,
+        "artifact": 1
+      }
+    },
+    "BRCA1": {
+      "SciAgent": {
+        "direct": 5,
+        "artifact": 1
+      },
+      "Claude Code": {
+        "direct": 1,
+        "inferred": 4,
+        "artifact": 1
+      }
+    },
+    "CFD": {
+      "SciAgent": {
+        "direct": 5,
+        "artifact": 1
+      },
+      "Claude Code": {
+        "direct": 1,
+        "inferred": 3,
+        "missing": 1,
+        "artifact": 1
+      }
+    }
+  }
+}

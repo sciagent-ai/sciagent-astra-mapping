@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ASTRA Schema Side-by-Side</title>
+  <style>
+    :root {
+      --bg: #f7f7f2;
+      --ink: #161616;
+      --muted: #5b5f63;
+      --panel: #ffffff;
+      --line: #dfdfd5;
+      --accent: #0f766e;
+    }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #f3f1e8 0%, #f7f7f2 180px, #f7f7f2 100%);
+      color: var(--ink);
+      font: 15px/1.5 Georgia, "Times New Roman", serif;
+    }
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 24px 56px;
+    }
+    h1, h2, h3 {
+      margin: 0 0 10px;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      letter-spacing: -0.02em;
+    }
+    p, li {
+      color: var(--muted);
+    }
+    .hero {
+      background: rgba(255,255,255,0.82);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.05);
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .summary-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .figure-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin: 24px 0 30px;
+    }
+    figure {
+      margin: 0;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+    }
+    figure img {
+      width: 100%;
+      border-radius: 10px;
+      display: block;
+    }
+    figcaption {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    section {
+      margin-top: 28px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 880px;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+    }
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid #ecece4;
+    }
+    th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #4d5557;
+      background: #fbfaf6;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    code {
+      font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 12px;
+      background: #f2f0e8;
+      border-radius: 6px;
+      padding: 2px 6px;
+    }
+    .field-key {
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .value {
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .badge.direct { background: #d1fae5; color: #065f46; }
+    .badge.artifact { background: #dbeafe; color: #1d4ed8; }
+    .badge.inferred { background: #ffedd5; color: #9a3412; }
+    .badge.missing { background: #fee2e2; color: #991b1b; }
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+    }
+    .links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .toc {
+      background: #fbfaf6;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .toc ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .callout {
+      background: #fbfaf6;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="hero">
+      <h1>Report: SciAgent and Claude Code trajectories mapped to ASTRA</h1>
+      <p>Six scientific and engineering trajectories are compared across three matched tasks: photonics, BRCA1 structure-function analysis, and CFD reproduction. The central objective is to identify what becomes legible once both systems are expressed in ASTRA.</p>
+      <p>SciAgent is an LLM-agnostic runtime and harness for scientific computation, while Claude Code is Anthropic&#x27;s terminal and IDE coding agent. ASTRA describes itself as an &quot;Agentic Schema for Transparent Research Analysis&quot; and a declarative YAML format for scientific analyses.</p>
+      <div class="summary">
+        <div class='summary-card'><h3>SciAgent</h3><p><strong>2.83</strong> mean evidence score</p><p>15 direct, 3 artifact, 0 inferred, 0 missing</p></div>
+        <div class='summary-card'><h3>Claude Code</h3><p><strong>1.39</strong> mean evidence score</p><p>3 direct, 3 artifact, 10 inferred, 2 missing</p></div>
+      </div>
+      <div class="links">
+        <a href="astra_schema_evidence_matrix.csv">Row-level comparison CSV</a>
+        <a href="astra_schema_evidence_summary.json">Evidence summary JSON</a>
+        <a href="astra_beyond_provenance.html">Methods appendix</a>
+      </div>
+    </div>
+
+    <section id="summary">
+      <h2>Summary</h2>
+      <p>Six benchmark trajectories were copied, each run was mapped into an ASTRA project, the resulting YAML was validated with the local `astra` CLI, and figures plus HTML reports were produced for both provenance-focused and structure-focused comparison. ASTRA was most useful as a normalization layer because comparison became possible in a shared language of inputs, outputs, decisions, findings, and analyses.</p>
+      <div class="callout">
+        <strong>Main conclusion.</strong>
+        <p>SciAgent was stronger in these runs on structured provenance, because its traces exposed subagents, compute jobs, materialization, and verifier events directly. Claude Code remained fully mappable to ASTRA, but more of the mapping depended on inference from transcript history and artifacts.</p>
+      </div>
+    </section>
+
+    <section id="method">
+      <h2>Method</h2>
+      <ul>
+        <li>Six matched trajectories were selected: three SciAgent runs and three Claude Code runs across photonics, BRCA1, and CFD.</li>
+        <li>The trajectory bundles were copied locally and one ASTRA YAML project was created per run.</li>
+        <li>All six ASTRA mappings were validated with the installed `astra` tooling and `astra viz` outputs were generated.</li>
+        <li>Visual comparisons were built for provenance evidence quality and for ASTRA-native execution structure.</li>
+        <li>The result was packaged as a git-ready repository with `trajectories/` ignored and HTML entry points for browsing.</li>
+      </ul>
+    </section>
+
+    <section id="key-insights">
+      <h2>Key Insights</h2>
+      <ul>
+        <li>ASTRA helps most as a comparison schema. It makes heterogeneous runs comparable even when their native traces are very different.</li>
+        <li>ASTRA reveals a difference between artifact-backed findings and transcript-reconstructed decisions. That distinction is central to understanding trust in these six runs.</li>
+        <li>Beyond provenance, ASTRA also exposes execution shape: stage decomposition, selected method defaults, output contracts, and acceptance logic.</li>
+        <li>ASTRA does not replace the original traces. Detailed chronology, retries, backtracking, and debugging detours still live mostly outside the ASTRA YAML.</li>
+        <li>The public ASTRA docs currently show `version: "1.0"` examples, but the locally installed CLI in this workspace validated a `0.0.12` shape, so the generated projects target the locally valid form.</li>
+      </ul>
+    </section>
+
+    <section id="contents">
+      <h2>Table of Contents</h2>
+      <div class="toc">
+        <ul>
+          <li><a href="#summary">Summary</a></li>
+          <li><a href="#method">Method</a></li>
+          <li><a href="#key-insights">Key Insights</a></li>
+          <li><a href="#figures">Evidence Figures</a></li>
+          <li><a href="#trajectories">Included Trajectories</a></li>
+          <li><a href="#sources">Sources</a></li>
+          <li><a href="astra_schema_side_by_side.html">Appendix A: evidence and provenance detail</a></li>
+          <li><a href="astra_beyond_provenance.html">Appendix B: execution shape and selected methods</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="figures">
+      <h2>Evidence figures</h2>
+      <div class="figure-grid">
+        <figure>
+          <img src="../visualizations/astra_schema_evidence_heatmap.png" alt="Heatmap showing ASTRA evidence quality by field and system">
+          <figcaption>Field-level view. Darker provenance claims in SciAgent mostly come from direct execution objects rather than transcript reconstruction.</figcaption>
+        </figure>
+        <figure>
+          <img src="../visualizations/astra_schema_evidence_summary.png" alt="Summary chart of ASTRA evidence classes for SciAgent and Claude Code">
+          <figcaption>Aggregate view across 18 compared fields. The mean evidence score is 3 for direct, 2 for artifact, 1 for inferred, and 0 for missing.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="trajectories">
+      <h2>Included trajectories</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Slug</th><th>Task</th><th>System</th><th>Trace file</th><th>Outcome</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>photonics_sciagent</code></td><td>photonics</td><td>sciagent</td><td><code>provenance.jsonl</code></td><td>MFE 25.09% with explicit verifier-backed provenance.</td></tr><tr><td><code>photonics_cc</code></td><td>photonics</td><td>claude_code</td><td><code>stdout.txt</code></td><td>MFE 25.04% with transcript-embedded verification and local optimization scripts.</td></tr><tr><td><code>brca1_sciagent</code></td><td>brca1</td><td>sciagent</td><td><code>provenance.jsonl</code></td><td>Mapped all 1,837 mutations and reported a buried-vs-exposed p-value of 1.48e-4.</td></tr><tr><td><code>brca1_cc</code></td><td>brca1</td><td>claude_code</td><td><code>claude_transcript.jsonl</code></td><td>Local rerun with freesasa produced a buried-vs-exposed p-value of 1.33e-53.</td></tr><tr><td><code>cfd_sciagent</code></td><td>cfd</td><td>sciagent</td><td><code>provenance.jsonl</code></td><td>Managed OpenFOAM run reached 296.21 K mean temperature with 61,811 cells.</td></tr><tr><td><code>cfd_cc</code></td><td>cfd</td><td>claude_code</td><td><code>claude_transcript.jsonl</code></td><td>Local containerized OpenFOAM run reached 295.333 K mean temperature with 60,977 cells.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section><h2>Photonics</h2><div class='table-wrap'><table><thead><tr><th>ASTRA field or concept</th><th>SciAgent</th><th>Claude Code</th><th>Why it matters</th></tr></thead><tbody><tr><td><div class='field-key'>Trace capture</div><code>decisions.trace_capture.default</code></td><td><div class='value'>structured_provenance</div><span class='badge direct'>Direct</span></td><td><div class='value'>stdout_jsonl</div><span class='badge direct'>Direct</span></td><td>Both ASTRA files preserve the native trace family, making cross-system comparison possible.</td></tr><tr><td><div class='field-key'>Execution mode</div><code>decisions.execution_mode.default</code></td><td><div class='value'>cluster_service_rcwa</div><span class='badge direct'>Direct</span></td><td><div class='value'>local_python_rcwa_loop</div><span class='badge inferred'>Inferred</span></td><td>SciAgent records managed RCWA service use explicitly; Claude Code required reconstruction from scripts and transcript messages.</td></tr><tr><td><div class='field-key'>Verification mode</div><code>decisions.verification_mode.default</code></td><td><div class='value'>built_in_llm_gate</div><span class='badge direct'>Direct</span></td><td><div class='value'>self_reported_script_checks</div><span class='badge inferred'>Inferred</span></td><td>SciAgent has a native verifier object; Claude Code verification is narrated from shell checks.</td></tr><tr><td><div class='field-key'>Stage decomposition</div><code>analyses.*</code></td><td><div class='value'>target_extraction / zone_optimization / field_efficiency_evaluation</div><span class='badge direct'>Direct</span></td><td><div class='value'>paper_extraction / local_rcwa_modeling / mfe_optimization</div><span class='badge inferred'>Inferred</span></td><td>The ASTRA stage tree exists for both systems, but Claude Code needed a transcript-level editorial reconstruction.</td></tr><tr><td><div class='field-key'>Compute lineage</div><code>execution lineage</code></td><td><div class='value'>subagents + compute jobs + materialization</div><span class='badge direct'>Direct</span></td><td><div class='value'>no first-class compute lifecycle objects</div><span class='badge missing'>Missing</span></td><td>This is the clearest provenance gap in the photonics pair.</td></tr><tr><td><div class='field-key'>Result evidence</div><code>findings.mfe_target_met.evidence[*].artifact</code></td><td><div class='value'>mfe_summary</div><span class='badge artifact'>Artifact</span></td><td><div class='value'>zone_results</div><span class='badge artifact'>Artifact</span></td><td>Final quantitative success is evidence-backed in both systems.</td></tr></tbody></table></div></section><section><h2>BRCA1</h2><div class='table-wrap'><table><thead><tr><th>ASTRA field or concept</th><th>SciAgent</th><th>Claude Code</th><th>Why it matters</th></tr></thead><tbody><tr><td><div class='field-key'>Trace capture</div><code>decisions.trace_capture.default</code></td><td><div class='value'>structured_provenance</div><span class='badge direct'>Direct</span></td><td><div class='value'>transcript_jsonl</div><span class='badge direct'>Direct</span></td><td>The same ASTRA key captures different native trace structures cleanly.</td></tr><tr><td><div class='field-key'>Execution mode</div><code>decisions.execution_mode.default</code></td><td><div class='value'>local_docker_materialized</div><span class='badge direct'>Direct</span></td><td><div class='value'>local_python_cli</div><span class='badge inferred'>Inferred</span></td><td>SciAgent makes the cluster-to-local fallback explicit; Claude Code shows it through commands and file edits.</td></tr><tr><td><div class='field-key'>Verification mode</div><code>decisions.verification_mode.default</code></td><td><div class='value'>built_in_llm_gate</div><span class='badge direct'>Direct</span></td><td><div class='value'>self_reported_script_checks</div><span class='badge inferred'>Inferred</span></td><td>Verifier semantics are first-class in SciAgent and reconstructed in Claude Code.</td></tr><tr><td><div class='field-key'>Method change</div><code>run adaptation</code></td><td><div class='value'>fallback and materialization storyline</div><span class='badge direct'>Direct</span></td><td><div class='value'>RSA switch to freesasa</div><span class='badge inferred'>Inferred</span></td><td>Both runs adapt, but only one exposes the adaptation structurally.</td></tr><tr><td><div class='field-key'>Stage decomposition</div><code>analyses.*</code></td><td><div class='value'>service selection / features / stats</div><span class='badge direct'>Direct</span></td><td><div class='value'>local parsing / accessibility / stats</div><span class='badge inferred'>Inferred</span></td><td>The scientific story is mappable in both, but the transcript requires more analyst judgment.</td></tr><tr><td><div class='field-key'>Result evidence</div><code>final quantitative evidence</code></td><td><div class='value'>summary.json + mapped CSV + figures</div><span class='badge artifact'>Artifact</span></td><td><div class='value'>CSV + figures</div><span class='badge artifact'>Artifact</span></td><td>Scientific end results are comparably evidence-backed even though the execution traces differ.</td></tr></tbody></table></div></section><section><h2>CFD</h2><div class='table-wrap'><table><thead><tr><th>ASTRA field or concept</th><th>SciAgent</th><th>Claude Code</th><th>Why it matters</th></tr></thead><tbody><tr><td><div class='field-key'>Trace capture</div><code>decisions.trace_capture.default</code></td><td><div class='value'>structured_provenance</div><span class='badge direct'>Direct</span></td><td><div class='value'>transcript_jsonl</div><span class='badge direct'>Direct</span></td><td>Both ASTRA files record the trace family cleanly.</td></tr><tr><td><div class='field-key'>Execution mode</div><code>decisions.execution_mode.default</code></td><td><div class='value'>cluster_service_openfoam</div><span class='badge direct'>Direct</span></td><td><div class='value'>local_containerized_openfoam</div><span class='badge inferred'>Inferred</span></td><td>SciAgent directly records managed OpenFOAM service use; Claude Code required reconstruction from environment-recovery transcript steps.</td></tr><tr><td><div class='field-key'>Verification mode</div><code>decisions.verification_mode.default</code></td><td><div class='value'>built_in_llm_gate</div><span class='badge direct'>Direct</span></td><td><div class='value'>self_reported_script_checks</div><span class='badge inferred'>Inferred</span></td><td>SciAgent has a distinct verifier event; Claude Code ends with acceptance checks summarized in the transcript.</td></tr><tr><td><div class='field-key'>Environment choice</div><code>openfoam environment</code></td><td><div class='value'>managed image and cluster lifecycle</div><span class='badge direct'>Direct</span></td><td><div class='value'>failed pulls before workable local path</div><span class='badge inferred'>Inferred</span></td><td>One trace shows execution metadata; the other shows narrative debugging history.</td></tr><tr><td><div class='field-key'>Compute lineage</div><code>compute lifecycle</code></td><td><div class='value'>cluster creation plus ten compute jobs</div><span class='badge direct'>Direct</span></td><td><div class='value'>many local tool calls, no compute job objects</div><span class='badge missing'>Missing</span></td><td>This is the clearest provenance gap across all three tasks.</td></tr><tr><td><div class='field-key'>Result evidence</div><code>final quantitative evidence</code></td><td><div class='value'>verification_stats + result files</div><span class='badge artifact'>Artifact</span></td><td><div class='value'>result.json + figure + summary</div><span class='badge artifact'>Artifact</span></td><td>End-state results are available in both systems.</td></tr></tbody></table></div></section>
+
+    <section id="sources">
+      <h2>Sources</h2>
+      <p>This report is based on the local trajectory artifacts in this repository plus the official project pages for the three systems compared here.</p>
+      <div class="links">
+        <a href="https://sciagent.ai/">SciAgent</a> · <a href="https://claude.com/product/claude-code">Claude Code</a> · <a href="https://github.com/LightconeResearch/astra-spec">ASTRA</a>
+      </div>
+      <p>SciAgent citation used here: official site at <a href="https://sciagent.ai/">sciagent.ai</a>. Claude Code citation used here: official Anthropic product page at <a href="https://claude.com/product/claude-code">claude.com/product/claude-code</a>. ASTRA citation used here: the <a href="https://github.com/LightconeResearch/astra-spec">LightconeResearch/astra-spec</a> repository.</p>
+    </section>
+  </main>
+</body>
+</html>

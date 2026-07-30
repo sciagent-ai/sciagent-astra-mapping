@@ -1,0 +1,247 @@
+version: 0.0.12
+name: Photonics In-Coupler Trajectory (SciAgent)
+description: ASTRA mapping of the June 30, 2026 SciAgent photonics run that reproduced
+  a three-zone TiO2/N-BK7 metasurface in-coupler from the paper in project/photonics.pdf.
+  The trajectory is captured as structured provenance with subagent spawns, compute
+  job launches, materialization steps, and a built-in verification verdict.
+tags:
+- photonics
+- sciagent
+- trajectory
+- astra
+inputs:
+- id: source_paper
+  type: data
+  description: Paper defining the in-coupler geometry and target curves.
+  source: ../../trajectories/photonics_sciagent/project/photonics.pdf
+- id: trajectory_trace
+  type: data
+  description: Structured SciAgent provenance for the run.
+  source: ../../trajectories/photonics_sciagent/provenance.jsonl
+- id: task_summary_input
+  type: data
+  description: Final run summary emitted by the original trajectory.
+  source: ../../trajectories/photonics_sciagent/result.txt
+outputs:
+- id: trajectory_summary
+  type: report
+  description: Final run summary copied from result.txt.
+  recipe:
+    command: cp ../../trajectories/photonics_sciagent/result.txt {output}
+- id: trace_manifest
+  type: data
+  description: Structured provenance event log for the trajectory.
+  recipe:
+    command: cp ../../trajectories/photonics_sciagent/provenance.jsonl {output}
+- id: mfe_summary
+  type: data
+  description: JSON summary of minimum field efficiency and per-angle coupling.
+  recipe:
+    command: cp ../../trajectories/photonics_sciagent/project/_outputs/photonics/mfe_result.json
+      {output}
+- id: efficiency_curves
+  type: figure
+  description: Three-panel efficiency curves corresponding to Fig. 3(d-f).
+  recipe:
+    command: cp ../../trajectories/photonics_sciagent/project/_outputs/photonics/efficiency_curves.png
+      {output}
+- id: coupling_curve
+  type: figure
+  description: Coupling efficiency curve across the field of view.
+  recipe:
+    command: cp ../../trajectories/photonics_sciagent/project/_outputs/photonics/coupling_efficiency.png
+      {output}
+decisions:
+  agent_system:
+    label: Agent system
+    rationale: The scientific workflow is the same task, but the authoring harness
+      changes what is recorded and how execution is orchestrated.
+    default: sciagent
+    options:
+      sciagent:
+        label: SciAgent
+        description: Service-oriented agent with structured provenance and built-in
+          verifier.
+      claude_code:
+        label: Claude Code
+        description: Interactive coding agent with transcript-style trace capture.
+  trace_capture:
+    label: Trace capture format
+    rationale: Trajectory observability depends strongly on whether the run emits
+      structured provenance events or conversational transcript records.
+    default: structured_provenance
+    options:
+      structured_provenance:
+        label: Structured provenance
+        description: Machine-readable event stream with tool, subagent, compute, and
+          verifier events.
+      stdout_jsonl:
+        label: STDOUT JSONL transcript
+        description: Transcript-like JSON records recovered from the run's stdout
+          file.
+      transcript_jsonl:
+        label: Transcript JSONL
+        description: Assistant and tool-use transcript without first-class compute
+          lifecycle objects.
+  execution_mode:
+    label: Execution mode
+    rationale: The trace shows whether the run depended on managed compute services
+      or local iterative scripting.
+    default: cluster_service_rcwa
+    options:
+      cluster_service_rcwa:
+        label: Cluster service RCWA
+        description: Managed RCWA service with explicit compute jobs.
+      local_python_rcwa_loop:
+        label: Local Python RCWA loop
+        description: Local scripts and iterative optimization inside the coding agent.
+  verification_mode:
+    label: Verification mode
+    rationale: The post-run trust signal differs between explicit verifier objects
+      and self-reported checks in the transcript.
+    default: built_in_llm_gate
+    options:
+      built_in_llm_gate:
+        label: Built-in verifier
+        description: Separate verification event with summarized evidence.
+      self_reported_script_checks:
+        label: Self-reported checks
+        description: Verification was narrated from locally executed checks inside
+          the run.
+findings:
+  mfe_target_met:
+    id: mfe_target_met
+    claim: The structured-service photonics run reached 25.09% minimum field efficiency,
+      meeting the >=25% acceptance criterion.
+    created_at: '2026-06-30T13:47:49.687579+00:00'
+    derived: true
+    evidence:
+    - id: ev_mfe_target_met
+      artifact: mfe_summary
+  trace_is_highly_structured:
+    id: trace_is_highly_structured
+    claim: The SciAgent provenance exposes tool calls, subagents, compute jobs, materialization,
+      and a verifier verdict as first-class events.
+    created_at: '2026-06-30T13:47:49.687579+00:00'
+    derived: true
+    evidence:
+    - id: ev_trace_is_highly_structured
+      artifact: trace_manifest
+analyses:
+  target_extraction:
+    description: Recover the three-zone efficiency targets and geometry constraints
+      from the source paper and related literature.
+    inputs:
+    - id: paper_for_targets
+      type: data
+      description: The photonics paper used to recover the target curves.
+      source: ../../trajectories/photonics_sciagent/project/photonics.pdf
+    - id: trace_for_targets
+      type: data
+      description: Trajectory evidence showing the target-extraction stage.
+      source: ../../trajectories/photonics_sciagent/provenance.jsonl
+    outputs:
+    - id: efficiency_targets
+      type: data
+      description: Recovered per-zone target efficiencies.
+      recipe:
+        command: cp ../../trajectories/photonics_sciagent/project/_outputs/photonics/efficiency_targets.json
+          {output}
+    decisions:
+      target_source:
+        label: Target source
+        rationale: The run explicitly recovered Fig. 2(e) targets from the primary
+          paper and referenced literature.
+        default: goodsell_reference
+        options:
+          goodsell_reference:
+            label: Goodsell-derived targets
+            description: Targets recovered from the paper's cited three-zone framework.
+          paper_only_manual_readout:
+            label: Paper-only manual readout
+            description: Manual readout from the paper without external reference.
+  zone_optimization:
+    description: Optimize the three zone geometries with managed RCWA jobs and phased
+      refinement scripts.
+    inputs:
+    - id: paper_for_geometry
+      type: data
+      description: Source geometry constraints from the paper.
+      source: ../../trajectories/photonics_sciagent/project/photonics.pdf
+    - id: trace_for_optimization
+      type: data
+      description: Structured provenance showing compute job launches.
+      source: ../../trajectories/photonics_sciagent/provenance.jsonl
+    outputs:
+    - id: zone1_result
+      type: data
+      description: Zone 1 RCWA result bundle.
+      recipe:
+        command: cp ../../trajectories/photonics_sciagent/project/_outputs/photonics/zone1_results.json
+          {output}
+    - id: zone2_result
+      type: data
+      description: Zone 2 RCWA result bundle.
+      recipe:
+        command: cp ../../trajectories/photonics_sciagent/project/_outputs/photonics/zone2_results.json
+          {output}
+    - id: zone3_result
+      type: data
+      description: Zone 3 RCWA result bundle.
+      recipe:
+        command: cp ../../trajectories/photonics_sciagent/project/_outputs/photonics/zone3_results.json
+          {output}
+    decisions:
+      solver_engine:
+        label: Solver engine
+        rationale: The trajectory searched the service registry for an S4/RCWA environment
+          and ran the optimization there.
+        default: managed_rcwa_service
+        options:
+          managed_rcwa_service:
+            label: Managed RCWA service
+            description: Service image selected from the SciAgent registry.
+          local_python_rcwa:
+            label: Local Python RCWA
+            description: All RCWA steps executed locally in the workspace.
+      search_strategy:
+        label: Search strategy
+        rationale: The run used multiple phase scripts and refinements rather than
+          a single coarse pass.
+        default: multi_phase_refinement
+        options:
+          multi_phase_refinement:
+            label: Multi-phase refinement
+            description: Progressive RCWA phases with dedicated refinement scripts.
+          single_pass_grid_scan:
+            label: Single-pass grid scan
+            description: One coarse parameter search without follow-on refinement.
+  field_efficiency_evaluation:
+    description: Aggregate zone-level efficiency curves into coupling efficiency and
+      minimum field efficiency.
+    inputs:
+    - id: trace_for_mfe
+      type: data
+      description: Structured provenance for the final evaluation stage.
+      source: ../../trajectories/photonics_sciagent/provenance.jsonl
+    outputs:
+    - id: mfe_result_stage
+      type: data
+      description: Stage-level MFE result JSON.
+      recipe:
+        command: cp ../../trajectories/photonics_sciagent/project/_outputs/photonics/mfe_result.json
+          {output}
+    decisions:
+      acceptance_rule:
+        label: Acceptance rule
+        rationale: The task was considered successful only if minimum field efficiency
+          stayed at or above 25%.
+        default: mfe_ge_25
+        options:
+          mfe_ge_25:
+            label: MFE >= 25%
+            description: Match the paper-level minimum field efficiency acceptance
+              threshold.
+          curve_shape_only:
+            label: Curve shape only
+            description: Accept qualitative agreement without the numeric MFE target.

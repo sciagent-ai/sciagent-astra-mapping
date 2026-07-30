@@ -1,0 +1,116 @@
+BRCA1 Fitness-Structure Trajectory (SciAgent)
+Version: 0.0.12
+
+ASTRA mapping of the June 30, 2026 SciAgent BRCA1 analysis. The run uses 
+structured provenance, a biopython service search, local Docker execution after 
+the cluster path stalled, and a built-in verifier summarizing evidence.
+
+Inputs: 4 | Outputs: 5 | Decisions: 8
+
+Inputs:
+┏━━━━━━━━━━━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ ID                 ┃ Type ┃ Description                                      ┃
+┡━━━━━━━━━━━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ fitness_data       │ data │ Deep mutational scanning scores for BRCA1        │
+│                    │      │ variants.                                        │
+│ structure_model    │ data │ AlphaFold structure model for BRCA1.             │
+│ trajectory_trace   │ data │ Structured SciAgent provenance for the run.      │
+│ task_summary_input │ data │ Final run summary emitted by the original        │
+│                    │      │ trajectory.                                      │
+└────────────────────┴──────┴──────────────────────────────────────────────────┘
+
+Outputs:
+┏━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ ID                 ┃ Type   ┃ Recipe                ┃ Description            ┃
+┡━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ trajectory_summary │ report │ cp                    │ Final run summary      │
+│                    │        │ ../../trajectories/b… │ copied from            │
+│                    │        │ {output}              │ result.txt.            │
+│ trace_manifest     │ data   │ cp                    │ Structured provenance  │
+│                    │        │ ../../trajectories/b… │ event log for the      │
+│                    │        │ {output}              │ trajectory.            │
+│ fitness_summary    │ data   │ cp                    │ Summary JSON of        │
+│                    │        │ ../../trajectories/b… │ structural fitness     │
+│                    │        │ {output}              │ statistics.            │
+│ mapped_mutations   │ data   │ cp                    │ Per-mutation           │
+│                    │        │ ../../trajectories/b… │ structural annotation  │
+│                    │        │ {output}              │ table.                 │
+│ fitness_plot       │ figure │ cp                    │ Fitness versus         │
+│                    │        │ ../../trajectories/b… │ sequence position      │
+│                    │        │ {output}              │ plot.                  │
+└────────────────────┴────────┴───────────────────────┴────────────────────────┘
+
+Decisions:
+agent_system: Agent system
+├── Rationale: The BRCA1 task is comparable across systems, but each harness 
+│   exposes different execution details.
+└── Options:
+    ├── sciagent: SciAgent (default) - Structured provenance plus service search
+    │   and verifier events.
+    └── claude_code: Claude Code - Interactive transcript with local file edits 
+        and shell commands.
+
+trace_capture: Trace capture format
+├── Rationale: Trace format determines whether we can recover subagent, 
+│   verifier, and exact tool boundaries cleanly.
+└── Options:
+    ├── structured_provenance: Structured provenance (default) - Explicit event 
+    │   kinds for tools, compute, and verification.
+    └── transcript_jsonl: Transcript JSONL - Message-oriented trace with 
+        tool-use records embedded in assistant messages.
+
+execution_mode: Execution mode
+├── Rationale: The structural analysis ran in different compute environments, 
+│   which affects reproducibility and artifact lineage.
+└── Options:
+    ├── local_docker_materialized: Local Docker plus materialization (default) -
+    │   Compute completed locally in Docker before workspace materialization.
+    └── local_python_cli: Local Python CLI - Single-machine Python analysis and 
+        plotting inside the workspace.
+
+verification_mode: Verification mode
+├── Rationale: One run has an explicit verifier verdict; the other relies on 
+│   scripted checks reported in the transcript.
+└── Options:
+    ├── built_in_llm_gate: Built-in verifier (default) - Separate verification 
+    │   object with cited evidence.
+    └── self_reported_script_checks: Self-reported checks - Terminal output and 
+        final summary provide the acceptance checks.
+
+
+  Analysis: structure_annotation
+  structural_backend: Structural backend
+├── Rationale: The run searched for a dedicated structural-bioinformatics 
+│   service and used that environment for computation.
+└── Options:
+    ├── biopython_service: Biopython service (default) - Use the service image 
+    │   with BioPython and scientific Python packages.
+    └── local_python_only: Local Python only - Perform all structure parsing in 
+        the host Python environment.
+
+  secondary_structure_method: Secondary structure method
+├── Rationale: The trajectory requested a phi/psi-based secondary structure 
+│   classification from the structure model.
+└── Options:
+    ├── phi_psi_heuristic: Phi/psi heuristic (default) - Classify residues using
+    │   phi/psi geometry into helix, sheet, or coil.
+    └── dssp_only: DSSP only - Require DSSP assignments instead of a geometric 
+        fallback.
+
+  accessibility_metric: Accessibility metric
+├── Rationale: The final run used a neighbor-count proxy for relative solvent 
+│   accessibility when DSSP was unavailable.
+└── Options:
+    ├── neighbor_count_proxy: Neighbor-count proxy (default) - Classify buried 
+    │   versus exposed residues from local packing.
+    └── dssp_rsa: DSSP RSA - Use DSSP-derived relative solvent accessibility.
+
+
+  Analysis: fitness_statistics
+  statistical_test: Statistical test
+├── Rationale: The run requested a Mann-Whitney U test for buried versus exposed
+│   fitness differences.
+└── Options:
+    ├── mann_whitney_u: Mann-Whitney U (default) - Non-parametric test for 
+    │   buried versus exposed distributions.
+    └── t_test: t-test - Parametric comparison of buried and exposed means.

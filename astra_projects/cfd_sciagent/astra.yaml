@@ -1,0 +1,233 @@
+version: 0.0.12
+name: CFD Fig. 3 KDE Trajectory (SciAgent)
+description: ASTRA mapping of the June 30, 2026 SciAgent CFD reproduction. The run
+  used a managed OpenFOAM/swak4Foam image on a cluster, captured multiple compute
+  jobs in structured provenance, and ended with an explicit verifier verdict.
+tags:
+- cfd
+- openfoam
+- sciagent
+- trajectory
+- astra
+inputs:
+- id: source_paper
+  type: data
+  description: Paper describing the datacenter CFD setup.
+  source: ../../trajectories/cfd_sciagent/project/Manuscript.pdf
+- id: trajectory_trace
+  type: data
+  description: Structured SciAgent provenance for the run.
+  source: ../../trajectories/cfd_sciagent/provenance.jsonl
+- id: task_summary_input
+  type: data
+  description: Final run summary emitted by the original trajectory.
+  source: ../../trajectories/cfd_sciagent/result.txt
+outputs:
+- id: trajectory_summary
+  type: report
+  description: Final run summary copied from result.txt.
+  recipe:
+    command: cp ../../trajectories/cfd_sciagent/result.txt {output}
+- id: trace_manifest
+  type: data
+  description: Structured provenance event log for the trajectory.
+  recipe:
+    command: cp ../../trajectories/cfd_sciagent/provenance.jsonl {output}
+- id: verification_stats
+  type: data
+  description: Verification statistics for the reproduced Fig. 3 case.
+  recipe:
+    command: cp ../../trajectories/cfd_sciagent/project/_outputs/verification_stats.txt
+      {output}
+- id: kde_plot
+  type: figure
+  description: Volume-temperature KDE plot for the 62k-cell case.
+  recipe:
+    command: cp ../../trajectories/cfd_sciagent/project/_outputs/fig3_kde.png {output}
+- id: temperature_volume_table
+  type: data
+  description: Materialized cell temperature and volume table.
+  recipe:
+    command: cp ../../trajectories/cfd_sciagent/project/cfd_outputs/T_V_data.csv {output}
+decisions:
+  agent_system:
+    label: Agent system
+    rationale: The CFD reproduction task is identical, but the orchestration layer
+      changes how the mesh and solver lifecycle are captured.
+    default: sciagent
+    options:
+      sciagent:
+        label: SciAgent
+        description: Managed OpenFOAM service with cluster lifecycle and verifier
+          record.
+      claude_code:
+        label: Claude Code
+        description: Interactive containerized run with transcript-only process history.
+  trace_capture:
+    label: Trace capture format
+    rationale: The trace format determines whether compute jobs and verifier verdicts
+      are first-class objects or only implicit in conversation.
+    default: structured_provenance
+    options:
+      structured_provenance:
+        label: Structured provenance
+        description: Explicit compute_job, cluster, and verifier events.
+      transcript_jsonl:
+        label: Transcript JSONL
+        description: Conversation and tool-use trace without native cluster or verifier
+          objects.
+  execution_mode:
+    label: Execution mode
+    rationale: The CFD cases ran either on a managed service image or through local
+      OpenFOAM container workarounds.
+    default: cluster_service_openfoam
+    options:
+      cluster_service_openfoam:
+        label: Cluster service OpenFOAM
+        description: Managed OpenFOAM image selected from the SciAgent registry.
+      local_containerized_openfoam:
+        label: Local containerized OpenFOAM
+        description: Local shell workflow using available Docker images and scripts.
+  verification_mode:
+    label: Verification mode
+    rationale: Acceptance can come from an explicit verifier object or from post-hoc
+      shell checks narrated by the agent.
+    default: built_in_llm_gate
+    options:
+      built_in_llm_gate:
+        label: Built-in verifier
+        description: Separate verification event with external evidence summary.
+      self_reported_script_checks:
+        label: Self-reported checks
+        description: Shell-derived checks summarized directly in the final answer.
+findings:
+  fig3_reproduced_in_range:
+    id: fig3_reproduced_in_range
+    claim: The managed CFD run reproduced the Fig. 3 acceptance targets with 296.21
+      K mean temperature and 61,811 cells.
+    created_at: '2026-06-30T19:28:11.817671+00:00'
+    derived: true
+    evidence:
+    - id: ev_fig3_reproduced_in_range
+      artifact: verification_stats
+  trace_records_full_compute_lifecycle:
+    id: trace_records_full_compute_lifecycle
+    claim: The SciAgent provenance records cluster creation, ten compute jobs, artifact
+      materialization, and a final verifier verdict.
+    created_at: '2026-06-30T19:28:11.817671+00:00'
+    derived: true
+    evidence:
+    - id: ev_trace_records_full_compute_lifecycle
+      artifact: trace_manifest
+analyses:
+  case_configuration:
+    description: Read the manuscript and select the OpenFOAM environment and case
+      files needed for the 62k-cell reproduction.
+    inputs:
+    - id: paper_for_setup
+      type: data
+      description: Source paper for the CFD setup.
+      source: ../../trajectories/cfd_sciagent/project/Manuscript.pdf
+    - id: trace_for_setup
+      type: data
+      description: Structured provenance covering case setup and service selection.
+      source: ../../trajectories/cfd_sciagent/provenance.jsonl
+    outputs:
+    - id: case_readme
+      type: data
+      description: Case file README copied from the trajectory bundle.
+      recipe:
+        command: cp ../../trajectories/cfd_sciagent/project/CaseFiles/README {output}
+    decisions:
+      openfoam_environment:
+        label: OpenFOAM environment
+        rationale: The run explicitly selected a matched swak4Foam-enabled image from
+          the service registry.
+        default: openfoam_swak4foam_2012
+        options:
+          openfoam_swak4foam_2012:
+            label: OpenFOAM swak4Foam 2012
+            description: Managed image with groovyBC support for the paper's boundary
+              conditions.
+          generic_openfoam:
+            label: Generic OpenFOAM
+            description: Standard OpenFOAM image without swak4Foam extensions.
+  mesh_and_solver:
+    description: Run blockMesh, snappyHexMesh, and buoyantBoussinesqSimpleFoam for
+      the capped reproduction case.
+    inputs:
+    - id: trace_for_solver
+      type: data
+      description: Structured provenance covering the compute jobs.
+      source: ../../trajectories/cfd_sciagent/provenance.jsonl
+    outputs:
+    - id: cell_count_log
+      type: data
+      description: checkMesh-derived cell-count artifact.
+      recipe:
+        command: cp ../../trajectories/cfd_sciagent/project/cfd_outputs/cell_count.txt
+          {output}
+    decisions:
+      mesh_resolution:
+        label: Mesh resolution
+        rationale: The requested target was the paper's c-grid at roughly 62k cells.
+        default: c_grid_62k
+        options:
+          c_grid_62k:
+            label: c-grid ~62k cells
+            description: Match the paper's c-grid and accept coarse-grid numerical
+              diffusion.
+          full_convergence_grid:
+            label: Full convergence grid
+            description: Use finer or fully converged grids instead of the capped
+              case.
+      solver_family:
+        label: Solver family
+        rationale: The run reproduced the steady Boussinesq case with buoyantBoussinesqSimpleFoam.
+        default: buoyant_boussinesq_simplefoam
+        options:
+          buoyant_boussinesq_simplefoam:
+            label: buoyantBoussinesqSimpleFoam
+            description: Steady Boussinesq solver used in the accepted reproduction.
+          buoyant_boussinesq_pimplefoam:
+            label: buoyantBoussinesqPimpleFoam
+            description: Transient variant available in the case files.
+      iteration_cap:
+        label: Iteration cap
+        rationale: The trajectory intentionally capped the SIMPLE iterations at 1000
+          to control runtime.
+        default: iter_1000
+        options:
+          iter_1000:
+            label: 1000 iterations
+            description: Capped runtime reproduction that prioritizes the KDE shape.
+          full_convergence:
+            label: Full convergence
+            description: Continue iterations until residual convergence.
+  kde_postprocessing:
+    description: Write cell volumes, extract temperature-volume pairs, and render
+      the KDE used for acceptance.
+    inputs:
+    - id: trace_for_postprocessing
+      type: data
+      description: Structured provenance covering the post-processing stage.
+      source: ../../trajectories/cfd_sciagent/provenance.jsonl
+    outputs:
+    - id: kde_plot_stage
+      type: figure
+      description: Stage-level KDE plot.
+      recipe:
+        command: cp ../../trajectories/cfd_sciagent/project/_outputs/fig3_kde.png
+          {output}
+    decisions:
+      kde_bandwidth:
+        label: KDE bandwidth
+        rationale: The post-processing step uses the paper's stated covariance_factor=0.1.
+        default: covariance_factor_point_1
+        options:
+          covariance_factor_point_1:
+            label: covariance_factor=0.1
+            description: Use the paper's stated KDE bandwidth factor.
+          default_scott:
+            label: Scott default bandwidth
+            description: Accept the default gaussian_kde bandwidth.

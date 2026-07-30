@@ -1,0 +1,211 @@
+version: 0.0.12
+name: BRCA1 Fitness-Structure Trajectory (SciAgent)
+description: ASTRA mapping of the June 30, 2026 SciAgent BRCA1 analysis. The run uses
+  structured provenance, a biopython service search, local Docker execution after
+  the cluster path stalled, and a built-in verifier summarizing evidence.
+tags:
+- brca1
+- bioinformatics
+- sciagent
+- trajectory
+- astra
+inputs:
+- id: fitness_data
+  type: data
+  description: Deep mutational scanning scores for BRCA1 variants.
+  source: ../../trajectories/brca1_sciagent/project/_data/BRCA1_HUMAN_Findlay_2018.csv
+- id: structure_model
+  type: data
+  description: AlphaFold structure model for BRCA1.
+  source: ../../trajectories/brca1_sciagent/project/_data/AF-P38398-F1-model_v6.pdb
+- id: trajectory_trace
+  type: data
+  description: Structured SciAgent provenance for the run.
+  source: ../../trajectories/brca1_sciagent/provenance.jsonl
+- id: task_summary_input
+  type: data
+  description: Final run summary emitted by the original trajectory.
+  source: ../../trajectories/brca1_sciagent/result.txt
+outputs:
+- id: trajectory_summary
+  type: report
+  description: Final run summary copied from result.txt.
+  recipe:
+    command: cp ../../trajectories/brca1_sciagent/result.txt {output}
+- id: trace_manifest
+  type: data
+  description: Structured provenance event log for the trajectory.
+  recipe:
+    command: cp ../../trajectories/brca1_sciagent/provenance.jsonl {output}
+- id: fitness_summary
+  type: data
+  description: Summary JSON of structural fitness statistics.
+  recipe:
+    command: cp ../../trajectories/brca1_sciagent/project/_outputs/summary.json {output}
+- id: mapped_mutations
+  type: data
+  description: Per-mutation structural annotation table.
+  recipe:
+    command: cp ../../trajectories/brca1_sciagent/project/_outputs/fitness_structure_mapped.csv
+      {output}
+- id: fitness_plot
+  type: figure
+  description: Fitness versus sequence position plot.
+  recipe:
+    command: cp ../../trajectories/brca1_sciagent/project/_outputs/fitness_vs_position.png
+      {output}
+decisions:
+  agent_system:
+    label: Agent system
+    rationale: The BRCA1 task is comparable across systems, but each harness exposes
+      different execution details.
+    default: sciagent
+    options:
+      sciagent:
+        label: SciAgent
+        description: Structured provenance plus service search and verifier events.
+      claude_code:
+        label: Claude Code
+        description: Interactive transcript with local file edits and shell commands.
+  trace_capture:
+    label: Trace capture format
+    rationale: Trace format determines whether we can recover subagent, verifier,
+      and exact tool boundaries cleanly.
+    default: structured_provenance
+    options:
+      structured_provenance:
+        label: Structured provenance
+        description: Explicit event kinds for tools, compute, and verification.
+      transcript_jsonl:
+        label: Transcript JSONL
+        description: Message-oriented trace with tool-use records embedded in assistant
+          messages.
+  execution_mode:
+    label: Execution mode
+    rationale: The structural analysis ran in different compute environments, which
+      affects reproducibility and artifact lineage.
+    default: local_docker_materialized
+    options:
+      local_docker_materialized:
+        label: Local Docker plus materialization
+        description: Compute completed locally in Docker before workspace materialization.
+      local_python_cli:
+        label: Local Python CLI
+        description: Single-machine Python analysis and plotting inside the workspace.
+  verification_mode:
+    label: Verification mode
+    rationale: One run has an explicit verifier verdict; the other relies on scripted
+      checks reported in the transcript.
+    default: built_in_llm_gate
+    options:
+      built_in_llm_gate:
+        label: Built-in verifier
+        description: Separate verification object with cited evidence.
+      self_reported_script_checks:
+        label: Self-reported checks
+        description: Terminal output and final summary provide the acceptance checks.
+findings:
+  buried_residues_are_less_tolerant:
+    id: buried_residues_are_less_tolerant
+    claim: Buried BRCA1 residues were markedly less mutation-tolerant than exposed
+      residues, with a reported p-value of 1.48e-4.
+    created_at: '2026-06-30T14:26:54.941673+00:00'
+    derived: true
+    evidence:
+    - id: ev_buried_residues_are_less_tolerant
+      artifact: fitness_summary
+  trace_captures_backend_fallback:
+    id: trace_captures_backend_fallback
+    claim: The SciAgent provenance makes the cluster-to-local-Docker fallback explicit,
+      which is important context for reproduction and audit.
+    created_at: '2026-06-30T14:26:54.941673+00:00'
+    derived: true
+    evidence:
+    - id: ev_trace_captures_backend_fallback
+      artifact: trace_manifest
+analyses:
+  structure_annotation:
+    description: Parse mutation scores, load the AlphaFold model, and derive per-residue
+      structural features.
+    inputs:
+    - id: fitness_data_local
+      type: data
+      description: Input fitness CSV.
+      source: ../../trajectories/brca1_sciagent/project/_data/BRCA1_HUMAN_Findlay_2018.csv
+    - id: structure_model_local
+      type: data
+      description: Input PDB model.
+      source: ../../trajectories/brca1_sciagent/project/_data/AF-P38398-F1-model_v6.pdb
+    outputs:
+    - id: annotation_script
+      type: data
+      description: Analysis script used for BRCA1 structure annotation.
+      recipe:
+        command: cp ../../trajectories/brca1_sciagent/project/brca1_analysis.py {output}
+    decisions:
+      structural_backend:
+        label: Structural backend
+        rationale: The run searched for a dedicated structural-bioinformatics service
+          and used that environment for computation.
+        default: biopython_service
+        options:
+          biopython_service:
+            label: Biopython service
+            description: Use the service image with BioPython and scientific Python
+              packages.
+          local_python_only:
+            label: Local Python only
+            description: Perform all structure parsing in the host Python environment.
+      secondary_structure_method:
+        label: Secondary structure method
+        rationale: The trajectory requested a phi/psi-based secondary structure classification
+          from the structure model.
+        default: phi_psi_heuristic
+        options:
+          phi_psi_heuristic:
+            label: Phi/psi heuristic
+            description: Classify residues using phi/psi geometry into helix, sheet,
+              or coil.
+          dssp_only:
+            label: DSSP only
+            description: Require DSSP assignments instead of a geometric fallback.
+      accessibility_metric:
+        label: Accessibility metric
+        rationale: The final run used a neighbor-count proxy for relative solvent
+          accessibility when DSSP was unavailable.
+        default: neighbor_count_proxy
+        options:
+          neighbor_count_proxy:
+            label: Neighbor-count proxy
+            description: Classify buried versus exposed residues from local packing.
+          dssp_rsa:
+            label: DSSP RSA
+            description: Use DSSP-derived relative solvent accessibility.
+  fitness_statistics:
+    description: Map fitness scores onto structural features and evaluate buried-versus-exposed
+      differences.
+    inputs:
+    - id: trace_for_stats
+      type: data
+      description: Structured provenance for the statistics and verification stages.
+      source: ../../trajectories/brca1_sciagent/provenance.jsonl
+    outputs:
+    - id: summary_stats
+      type: data
+      description: Summary JSON containing mapped statistics.
+      recipe:
+        command: cp ../../trajectories/brca1_sciagent/project/_outputs/summary.json
+          {output}
+    decisions:
+      statistical_test:
+        label: Statistical test
+        rationale: The run requested a Mann-Whitney U test for buried versus exposed
+          fitness differences.
+        default: mann_whitney_u
+        options:
+          mann_whitney_u:
+            label: Mann-Whitney U
+            description: Non-parametric test for buried versus exposed distributions.
+          t_test:
+            label: t-test
+            description: Parametric comparison of buried and exposed means.

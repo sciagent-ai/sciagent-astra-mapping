@@ -1,0 +1,127 @@
+CFD Fig. 3 KDE Trajectory (SciAgent)
+Version: 0.0.12
+
+ASTRA mapping of the June 30, 2026 SciAgent CFD reproduction. The run used a 
+managed OpenFOAM/swak4Foam image on a cluster, captured multiple compute jobs in
+structured provenance, and ended with an explicit verifier verdict.
+
+Inputs: 3 | Outputs: 5 | Decisions: 9
+
+Inputs:
+┏━━━━━━━━━━━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ ID                 ┃ Type ┃ Description                                      ┃
+┡━━━━━━━━━━━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ source_paper       │ data │ Paper describing the datacenter CFD setup.       │
+│ trajectory_trace   │ data │ Structured SciAgent provenance for the run.      │
+│ task_summary_input │ data │ Final run summary emitted by the original        │
+│                    │      │ trajectory.                                      │
+└────────────────────┴──────┴──────────────────────────────────────────────────┘
+
+Outputs:
+┏━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ ID                   ┃ Type   ┃ Recipe               ┃ Description           ┃
+┡━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━┩
+│ trajectory_summary   │ report │ cp                   │ Final run summary     │
+│                      │        │ ../../trajectories/… │ copied from           │
+│                      │        │ {output}             │ result.txt.           │
+│ trace_manifest       │ data   │ cp                   │ Structured provenance │
+│                      │        │ ../../trajectories/… │ event log for the     │
+│                      │        │ {output}             │ trajectory.           │
+│ verification_stats   │ data   │ cp                   │ Verification          │
+│                      │        │ ../../trajectories/… │ statistics for the    │
+│                      │        │ {output}             │ reproduced Fig. 3     │
+│                      │        │                      │ case.                 │
+│ kde_plot             │ figure │ cp                   │ Volume-temperature    │
+│                      │        │ ../../trajectories/… │ KDE plot for the      │
+│                      │        │ {output}             │ 62k-cell case.        │
+│ temperature_volume_… │ data   │ cp                   │ Materialized cell     │
+│                      │        │ ../../trajectories/… │ temperature and       │
+│                      │        │ {output}             │ volume table.         │
+└──────────────────────┴────────┴──────────────────────┴───────────────────────┘
+
+Decisions:
+agent_system: Agent system
+├── Rationale: The CFD reproduction task is identical, but the orchestration 
+│   layer changes how the mesh and solver lifecycle are captured.
+└── Options:
+    ├── sciagent: SciAgent (default) - Managed OpenFOAM service with cluster 
+    │   lifecycle and verifier record.
+    └── claude_code: Claude Code - Interactive containerized run with 
+        transcript-only process history.
+
+trace_capture: Trace capture format
+├── Rationale: The trace format determines whether compute jobs and verifier 
+│   verdicts are first-class objects or only implicit in conversation.
+└── Options:
+    ├── structured_provenance: Structured provenance (default) - Explicit 
+    │   compute_job, cluster, and verifier events.
+    └── transcript_jsonl: Transcript JSONL - Conversation and tool-use trace 
+        without native cluster or verifier objects.
+
+execution_mode: Execution mode
+├── Rationale: The CFD cases ran either on a managed service image or through 
+│   local OpenFOAM container workarounds.
+└── Options:
+    ├── cluster_service_openfoam: Cluster service OpenFOAM (default) - Managed 
+    │   OpenFOAM image selected from the SciAgent registry.
+    └── local_containerized_openfoam: Local containerized OpenFOAM - Local shell
+        workflow using available Docker images and scripts.
+
+verification_mode: Verification mode
+├── Rationale: Acceptance can come from an explicit verifier object or from 
+│   post-hoc shell checks narrated by the agent.
+└── Options:
+    ├── built_in_llm_gate: Built-in verifier (default) - Separate verification 
+    │   event with external evidence summary.
+    └── self_reported_script_checks: Self-reported checks - Shell-derived checks
+        summarized directly in the final answer.
+
+
+  Analysis: case_configuration
+  openfoam_environment: OpenFOAM environment
+├── Rationale: The run explicitly selected a matched swak4Foam-enabled image 
+│   from the service registry.
+└── Options:
+    ├── openfoam_swak4foam_2012: OpenFOAM swak4Foam 2012 (default) - Managed 
+    │   image with groovyBC support for the paper's boundary conditions.
+    └── generic_openfoam: Generic OpenFOAM - Standard OpenFOAM image without 
+        swak4Foam extensions.
+
+
+  Analysis: mesh_and_solver
+  mesh_resolution: Mesh resolution
+├── Rationale: The requested target was the paper's c-grid at roughly 62k cells.
+└── Options:
+    ├── c_grid_62k: c-grid ~62k cells (default) - Match the paper's c-grid and 
+    │   accept coarse-grid numerical diffusion.
+    └── full_convergence_grid: Full convergence grid - Use finer or fully 
+        converged grids instead of the capped case.
+
+  solver_family: Solver family
+├── Rationale: The run reproduced the steady Boussinesq case with 
+│   buoyantBoussinesqSimpleFoam.
+└── Options:
+    ├── buoyant_boussinesq_simplefoam: buoyantBoussinesqSimpleFoam (default) - 
+    │   Steady Boussinesq solver used in the accepted reproduction.
+    └── buoyant_boussinesq_pimplefoam: buoyantBoussinesqPimpleFoam - Transient 
+        variant available in the case files.
+
+  iteration_cap: Iteration cap
+├── Rationale: The trajectory intentionally capped the SIMPLE iterations at 1000
+│   to control runtime.
+└── Options:
+    ├── iter_1000: 1000 iterations (default) - Capped runtime reproduction that 
+    │   prioritizes the KDE shape.
+    └── full_convergence: Full convergence - Continue iterations until residual 
+        convergence.
+
+
+  Analysis: kde_postprocessing
+  kde_bandwidth: KDE bandwidth
+├── Rationale: The post-processing step uses the paper's stated 
+│   covariance_factor=0.1.
+└── Options:
+    ├── covariance_factor_point_1: covariance_factor=0.1 (default) - Use the 
+    │   paper's stated KDE bandwidth factor.
+    └── default_scott: Scott default bandwidth - Accept the default gaussian_kde
+        bandwidth.

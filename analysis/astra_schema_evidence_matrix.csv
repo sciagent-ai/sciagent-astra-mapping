@@ -1,0 +1,19 @@
+task,field_key,field_label,sciagent_value,sciagent_status,cc_value,cc_status,why
+Photonics,decisions.trace_capture.default,Trace capture,structured_provenance,direct,stdout_jsonl,direct,"Both ASTRA files preserve the native trace family, making cross-system comparison possible."
+Photonics,decisions.execution_mode.default,Execution mode,cluster_service_rcwa,direct,local_python_rcwa_loop,inferred,SciAgent records managed RCWA service use explicitly; Claude Code required reconstruction from scripts and transcript messages.
+Photonics,decisions.verification_mode.default,Verification mode,built_in_llm_gate,direct,self_reported_script_checks,inferred,SciAgent has a native verifier object; Claude Code verification is narrated from shell checks.
+Photonics,analyses.*,Stage decomposition,target_extraction / zone_optimization / field_efficiency_evaluation,direct,paper_extraction / local_rcwa_modeling / mfe_optimization,inferred,"The ASTRA stage tree exists for both systems, but Claude Code needed a transcript-level editorial reconstruction."
+Photonics,execution lineage,Compute lineage,subagents + compute jobs + materialization,direct,no first-class compute lifecycle objects,missing,This is the clearest provenance gap in the photonics pair.
+Photonics,findings.mfe_target_met.evidence[*].artifact,Result evidence,mfe_summary,artifact,zone_results,artifact,Final quantitative success is evidence-backed in both systems.
+BRCA1,decisions.trace_capture.default,Trace capture,structured_provenance,direct,transcript_jsonl,direct,The same ASTRA key captures different native trace structures cleanly.
+BRCA1,decisions.execution_mode.default,Execution mode,local_docker_materialized,direct,local_python_cli,inferred,SciAgent makes the cluster-to-local fallback explicit; Claude Code shows it through commands and file edits.
+BRCA1,decisions.verification_mode.default,Verification mode,built_in_llm_gate,direct,self_reported_script_checks,inferred,Verifier semantics are first-class in SciAgent and reconstructed in Claude Code.
+BRCA1,run adaptation,Method change,fallback and materialization storyline,direct,RSA switch to freesasa,inferred,"Both runs adapt, but only one exposes the adaptation structurally."
+BRCA1,analyses.*,Stage decomposition,service selection / features / stats,direct,local parsing / accessibility / stats,inferred,"The scientific story is mappable in both, but the transcript requires more analyst judgment."
+BRCA1,final quantitative evidence,Result evidence,summary.json + mapped CSV + figures,artifact,CSV + figures,artifact,Scientific end results are comparably evidence-backed even though the execution traces differ.
+CFD,decisions.trace_capture.default,Trace capture,structured_provenance,direct,transcript_jsonl,direct,Both ASTRA files record the trace family cleanly.
+CFD,decisions.execution_mode.default,Execution mode,cluster_service_openfoam,direct,local_containerized_openfoam,inferred,SciAgent directly records managed OpenFOAM service use; Claude Code required reconstruction from environment-recovery transcript steps.
+CFD,decisions.verification_mode.default,Verification mode,built_in_llm_gate,direct,self_reported_script_checks,inferred,SciAgent has a distinct verifier event; Claude Code ends with acceptance checks summarized in the transcript.
+CFD,openfoam environment,Environment choice,managed image and cluster lifecycle,direct,failed pulls before workable local path,inferred,One trace shows execution metadata; the other shows narrative debugging history.
+CFD,compute lifecycle,Compute lineage,cluster creation plus ten compute jobs,direct,"many local tool calls, no compute job objects",missing,This is the clearest provenance gap across all three tasks.
+CFD,final quantitative evidence,Result evidence,verification_stats + result files,artifact,result.json + figure + summary,artifact,End-state results are available in both systems.

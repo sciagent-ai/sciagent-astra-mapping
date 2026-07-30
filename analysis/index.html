@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What ASTRA tells us about SciAgent and Claude Code</title>
+  <style>
+    :root {
+      --bg: #f7f7f2;
+      --ink: #161616;
+      --muted: #5b5f63;
+      --panel: #ffffff;
+      --line: #dfdfd5;
+      --accent: #0f766e;
+    }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #f3f1e8 0%, #f7f7f2 180px, #f7f7f2 100%);
+      color: var(--ink);
+      font: 15px/1.5 Georgia, "Times New Roman", serif;
+    }
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 24px 56px;
+    }
+    h1, h2, h3, h4 {
+      margin: 0 0 10px;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      letter-spacing: -0.02em;
+    }
+    p, li {
+      color: var(--muted);
+    }
+    .hero, .panel, .task-block {
+      background: rgba(255,255,255,0.84);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.05);
+    }
+    .hero, .panel {
+      padding: 24px;
+    }
+    .panel {
+      margin-top: 24px;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .summary-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .toc {
+      background: #fbfaf6;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .toc ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .callout {
+      background: #fbfaf6;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+    .figure-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-top: 18px;
+    }
+    figure {
+      margin: 0;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+    }
+    figure img {
+      width: 100%;
+      border-radius: 10px;
+      display: block;
+    }
+    figcaption {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+    }
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid #ecece4;
+    }
+    th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #4d5557;
+      background: #fbfaf6;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    code {
+      font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 12px;
+      background: #f2f0e8;
+      border-radius: 6px;
+      padding: 2px 6px;
+    }
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+    }
+    .links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .task-block {
+      padding: 20px;
+      margin-top: 18px;
+    }
+    .task-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .insight-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .insight-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .insight-card h3 {
+      font-size: 17px;
+      margin-bottom: 8px;
+    }
+    .field-key {
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .value {
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <h1>What ASTRA tells us about six SciAgent and Claude Code trajectories</h1>
+      <p>Six scientific and engineering trajectories are compared across three matched tasks: photonics, BRCA1 structure-function analysis, and CFD reproduction. The report is organized around the kinds of structure that ASTRA makes visible once both systems are expressed in a common schema.</p>
+      <div class="summary">
+        <div class="summary-card"><h3>SciAgent</h3><p><strong>2.83</strong> mean evidence score</p><p>15 direct, 3 artifact, 0 inferred, 0 missing fields.</p></div>
+        <div class="summary-card"><h3>Claude Code</h3><p><strong>1.39</strong> mean evidence score</p><p>3 direct, 3 artifact, 10 inferred, 2 missing fields.</p></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Summary</h2>
+      <p>ASTRA was most useful as a normalization layer. Once the six runs were mapped into shared fields for inputs, outputs, decisions, findings, and analyses, four broad kinds of comparison became possible: evidence and provenance quality, execution shape, stage decomposition, and selected methods or acceptance rules.</p>
+      <div class="toc">
+        <ul>
+          <li><a href="#evidence">Evidence and provenance</a></li>
+          <li><a href="#execution-shape">Execution shape</a></li>
+          <li><a href="#stage-decomposition">Stage decomposition</a></li>
+          <li><a href="#selected-methods">Selected methods and acceptance logic</a></li>
+          <li><a href="#limitations">Gaps and limitations</a></li>
+          <li><a href="#trajectories">Included trajectories</a></li>
+          <li><a href="#appendices">Appendices and data</a></li>
+          <li><a href="#sources">Sources</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel" id="evidence">
+      <h2>1. Evidence and provenance</h2>
+      <div class="callout">
+        <strong>Key point.</strong>
+        <p>Across 18 compared ASTRA fields, 15 SciAgent fields were populated directly from first-class trace objects, whereas Claude Code required inference for 10 fields and lacked native objects for 2.</p>
+      </div>
+      <p>ASTRA makes it visible when a field was filled from a first-class trace object, when it was supported by a concrete artifact, and when it had to be reconstructed from transcript history or local files.</p>
+      <div class="figure-grid">
+        <figure>
+          <img src="../visualizations/astra_schema_evidence_heatmap.png" alt="Heatmap showing ASTRA evidence quality by field and system">
+          <figcaption>Field-level view of ASTRA evidence quality across the six runs.</figcaption>
+        </figure>
+        <figure>
+          <img src="../visualizations/astra_schema_evidence_summary.png" alt="Summary chart of ASTRA evidence classes for SciAgent and Claude Code">
+          <figcaption>Aggregate evidence classes across 18 compared ASTRA fields.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="panel" id="execution-shape">
+      <h2>2. Execution shape</h2>
+      <div class="callout">
+        <strong>Key point.</strong>
+        <p>ASTRA turns both systems into compact workflow objects. On average, SciAgent runs contained 2.67 analyses, 8.33 decisions, and 8.33 outputs, while Claude Code runs contained 3.00, 8.00, and 8.33 respectively.</p>
+      </div>
+      <p>ASTRA makes each run legible as a workflow object with a measurable shape: analyses, decisions, outputs, and the mix of data versus figure artifacts.</p>
+      <div class="figure-grid">
+        <figure>
+          <img src="../visualizations/astra_execution_shape_metrics.png" alt="ASTRA execution shape metrics by run">
+          <figcaption>Per-run ASTRA structure, computed directly from the YAMLs.</figcaption>
+        </figure>
+        <figure>
+          <img src="../visualizations/astra_execution_system_summary.png" alt="ASTRA execution system summary">
+          <figcaption>System-level mean structure across SciAgent and Claude Code runs.</figcaption>
+        </figure>
+      </div>
+      <div class="insight-grid">
+        <div class="insight-card">
+          <h3>Output mix</h3>
+          <p>Mean total output volume is effectively identical at 8.33 outputs per run for both systems, but the composition differs: SciAgent averages 5.67 data outputs versus 4.33 for Claude Code, while Claude Code averages 3.00 figure outputs versus 1.67 for SciAgent.</p>
+        </div>
+        <div class="insight-card">
+          <h3>Where more data appears</h3>
+          <p>SciAgent does not produce more data outputs in every domain: it leads in Photonics, BRCA1 and ties Claude Code in CFD.</p>
+        </div>
+        <div class="insight-card">
+          <h3>Largest format split</h3>
+          <p>The strongest format split appears in BRCA1, where SciAgent emits 5 data outputs and 1 figure output, while Claude Code emits 3 data outputs and 4 figure outputs.</p>
+        </div>
+        <div class="insight-card">
+          <h3>Stable scaffolding</h3>
+          <p>The closest structural match is CFD: both systems produce 8 total outputs, including 5 data outputs and 2 figure outputs. Top-level task framing is unusually stable across all six runs: every ASTRA record contains 4 root decisions.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="stage-decomposition">
+      <h2>3. Stage decomposition</h2>
+      <div class="callout">
+        <strong>Key point.</strong>
+        <p>Across all three task pairs, ASTRA recovers a comparable scientific phase structure even when stage names, tools, or execution environments differ.</p>
+      </div>
+      <p>One of ASTRA's strongest contributions is the recovery of common scientific phases across systems. Even when traces differ, stage boundaries can still be expressed in a shared analysis structure.</p>
+      <div class='task-block'><h3>Photonics</h3><p><strong>Common pattern:</strong> Target recovery -&gt; modeling or optimization -&gt; field-efficiency evaluation</p><p>A common three-stage scientific program is visible in both systems despite different stage labels and execution backends.</p><div class='task-grid'><div><h4>SciAgent stages</h4><ul><li><strong>Target Extraction</strong>: Recover the three-zone efficiency targets and geometry constraints from the source paper and related literature.</li><li><strong>Zone Optimization</strong>: Optimize the three zone geometries with managed RCWA jobs and phased refinement scripts.</li><li><strong>Field Efficiency Evaluation</strong>: Aggregate zone-level efficiency curves into coupling efficiency and minimum field efficiency.</li></ul></div><div><h4>Claude Code stages</h4><ul><li><strong>Paper Extraction</strong>: Read the photonics paper, recover numerical targets, and summarize the three-zone design assumptions.</li><li><strong>Local Rcwa Modeling</strong>: Implement the local RCWA model and run the core simulation scripts inside the workspace.</li><li><strong>Mfe Optimization</strong>: Refine the zone geometry with a two-pass merit function that suppresses wasteful back-diffraction.</li></ul></div></div></div><div class='task-block'><h3>BRCA1</h3><p><strong>Common pattern:</strong> Structural feature derivation -&gt; rerun or refinement -&gt; statistical comparison</p><p>ASTRA exposes that both BRCA1 runs are organized around structural annotation followed by fitness comparison, even though the accepted local method differs.</p><div class='task-grid'><div><h4>SciAgent stages</h4><ul><li><strong>Structure Annotation</strong>: Parse mutation scores, load the AlphaFold model, and derive per-residue structural features.</li><li><strong>Fitness Statistics</strong>: Map fitness scores onto structural features and evaluate buried-versus-exposed differences.</li></ul></div><div><h4>Claude Code stages</h4><ul><li><strong>Script Authoring</strong>: Draft and refine the local BRCA1 analysis script inside the workspace.</li><li><strong>Reanalysis With Freesasa</strong>: Switch the solvent-accessibility implementation and rerun the analysis to improve structural fidelity.</li><li><strong>Buried Vs Exposed Test</strong>: Evaluate the statistical separation between buried and exposed mutation effects in the accepted rerun.</li></ul></div></div></div><div class='task-block'><h3>CFD</h3><p><strong>Common pattern:</strong> Environment setup -&gt; mesh and solve -&gt; post-processing and acceptance</p><p>ASTRA recovers the same computational CFD arc in both systems, which makes the environment and solver differences easy to isolate.</p><div class='task-grid'><div><h4>SciAgent stages</h4><ul><li><strong>Case Configuration</strong>: Read the manuscript and select the OpenFOAM environment and case files needed for the 62k-cell reproduction.</li><li><strong>Mesh And Solver</strong>: Run blockMesh, snappyHexMesh, and buoyantBoussinesqSimpleFoam for the capped reproduction case.</li><li><strong>Kde Postprocessing</strong>: Write cell volumes, extract temperature-volume pairs, and render the KDE used for acceptance.</li></ul></div><div><h4>Claude Code stages</h4><ul><li><strong>Environment Selection</strong>: Inspect the manuscript and case files, then find a local OpenFOAM image that can run the reproduction.</li><li><strong>Mesh And Solver</strong>: Run the local OpenFOAM case with the capped iteration budget and accept the slight metric offset from the paper.</li><li><strong>Kde Postprocessing</strong>: Render the KDE and summarize the final acceptance checks from local output files.</li></ul></div></div></div>
+    </section>
+
+    <section class="panel" id="selected-methods">
+      <h2>4. Selected methods and acceptance logic</h2>
+      <div class="callout">
+        <strong>Key point.</strong>
+        <p>Selected defaults in ASTRA make accepted method choices explicit, including backends, solvers, accessibility metrics, statistical tests, and acceptance rules.</p>
+      </div>
+      <p>ASTRA does not only encode that an analysis was performed. It also records which backend, solver, metric, statistical test, or acceptance rule was selected as the accepted path.</p>
+      <section><h3>Photonics</h3><p>ASTRA makes the photonics runs comparable as alternative optimization programs: one service-oriented and one local-scripted, with clearly different search and acceptance framing.</p><div class='table-wrap'><table><thead><tr><th>ASTRA comparison row</th><th>SciAgent selected default</th><th>Claude Code selected default</th></tr></thead><tbody><tr><td><div class='field-key'>Execution mode</div></td><td><div class='value'>Cluster service RCWA</div><p>The trace shows whether the run depended on managed compute services or local iterative scripting.</p></td><td><div class='value'>Local Python RCWA loop</div><p>The trace shows whether the run depended on managed compute services or local iterative scripting.</p></td></tr><tr><td><div class='field-key'>Verification mode</div></td><td><div class='value'>Built-in verifier</div><p>The post-run trust signal differs between explicit verifier objects and self-reported checks in the transcript.</p></td><td><div class='value'>Self-reported checks</div><p>The post-run trust signal differs between explicit verifier objects and self-reported checks in the transcript.</p></td></tr><tr><td><div class='field-key'>Target source</div></td><td><div class='value'>Goodsell-derived targets</div><p>The run explicitly recovered Fig. 2(e) targets from the primary paper and referenced literature.</p></td><td><div class='value'>Paper direct extraction</div><p>The run extracted targets directly from the paper before optimization.</p></td></tr><tr><td><div class='field-key'>Solver or backend</div></td><td><div class='value'>Managed RCWA service</div><p>The trajectory searched the service registry for an S4/RCWA environment and ran the optimization there.</p></td><td><div class='value'>Local Python RCWA</div><p>The run used locally authored Python scripts rather than a managed RCWA service.</p></td></tr><tr><td><div class='field-key'>Search strategy</div></td><td><div class='value'>Multi-phase refinement</div><p>The run used multiple phase scripts and refinements rather than a single coarse pass.</p></td><td><div class='value'>Two-pass merit optimization</div><p>The final summary attributes success to two optimization passes with an explicit merit term for back-diffraction.</p></td></tr><tr><td><div class='field-key'>Acceptance or optimization emphasis</div></td><td><div class='value'>MFE &gt;= 25%</div><p>The task was considered successful only if minimum field efficiency stayed at or above 25%.</p></td><td><div class='value'>Suppress back-diffraction</div><p>The optimization explicitly penalized R[-1,0] back-diffraction to recover field efficiency.</p></td></tr></tbody></table></div></section><section><h3>BRCA1</h3><p>ASTRA shows that the BRCA1 runs differ not just in trace style but in structural backend, accessibility metric, and statistical framing.</p><div class='table-wrap'><table><thead><tr><th>ASTRA comparison row</th><th>SciAgent selected default</th><th>Claude Code selected default</th></tr></thead><tbody><tr><td><div class='field-key'>Execution mode</div></td><td><div class='value'>Local Docker plus materialization</div><p>The structural analysis ran in different compute environments, which affects reproducibility and artifact lineage.</p></td><td><div class='value'>Local Python CLI</div><p>The structural analysis ran in different compute environments, which affects reproducibility and artifact lineage.</p></td></tr><tr><td><div class='field-key'>Verification mode</div></td><td><div class='value'>Built-in verifier</div><p>One run has an explicit verifier verdict; the other relies on scripted checks reported in the transcript.</p></td><td><div class='value'>Self-reported checks</div><p>One run has an explicit verifier verdict; the other relies on scripted checks reported in the transcript.</p></td></tr><tr><td><div class='field-key'>Structural backend</div></td><td><div class='value'>Biopython service</div><p>The run searched for a dedicated structural-bioinformatics service and used that environment for computation.</p></td><td><div class='value'>Local Python only</div><p>The run stayed entirely in the local Python environment rather than delegating to a service image.</p></td></tr><tr><td><div class='field-key'>Secondary structure method</div></td><td><div class='value'>Phi/psi heuristic</div><p>The trajectory requested a phi/psi-based secondary structure classification from the structure model.</p></td><td><div class='value'>Phi/psi with loop bin</div><p>The final transcript reports helix, sheet, and coil/loop assignments derived from local geometric analysis.</p></td></tr><tr><td><div class='field-key'>Accessibility metric</div></td><td><div class='value'>Neighbor-count proxy</div><p>The final run used a neighbor-count proxy for relative solvent accessibility when DSSP was unavailable.</p></td><td><div class='value'>freesasa three-bin RSA</div><p>The final accepted run uses freesasa-derived accessibility bins instead of the earlier placeholder approach.</p></td></tr><tr><td><div class='field-key'>Statistical test</div></td><td><div class='value'>Mann-Whitney U</div><p>The run requested a Mann-Whitney U test for buried versus exposed fitness differences.</p></td><td><div class='value'>t-test</div><p>The final summary reports a t-statistic and p-value for the buried versus exposed comparison.</p></td></tr></tbody></table></div></section><section><h3>CFD</h3><p>ASTRA turns the CFD runs into side-by-side execution plans that expose environment choice, numerical strategy, and acceptance logic in a common form.</p><div class='table-wrap'><table><thead><tr><th>ASTRA comparison row</th><th>SciAgent selected default</th><th>Claude Code selected default</th></tr></thead><tbody><tr><td><div class='field-key'>Execution mode</div></td><td><div class='value'>Cluster service OpenFOAM</div><p>The CFD cases ran either on a managed service image or through local OpenFOAM container workarounds.</p></td><td><div class='value'>Local containerized OpenFOAM</div><p>The CFD cases ran either on a managed service image or through local OpenFOAM container workarounds.</p></td></tr><tr><td><div class='field-key'>Verification mode</div></td><td><div class='value'>Built-in verifier</div><p>Acceptance can come from an explicit verifier object or from post-hoc shell checks narrated by the agent.</p></td><td><div class='value'>Self-reported checks</div><p>Acceptance can come from an explicit verifier object or from post-hoc shell checks narrated by the agent.</p></td></tr><tr><td><div class='field-key'>OpenFOAM environment</div></td><td><div class='value'>OpenFOAM swak4Foam 2012</div><p>The run explicitly selected a matched swak4Foam-enabled image from the service registry.</p></td><td><div class='value'>openfoam8-paraview56</div><p>The transcript shows multiple failed pulls before using a workable local image path.</p></td></tr><tr><td><div class='field-key'>Iteration policy</div></td><td><div class='value'>1000 iterations</div><p>The trajectory intentionally capped the SIMPLE iterations at 1000 to control runtime.</p></td><td><div class='value'>1000 iterations</div><p>The local run explicitly accepted a 1000-iteration cap instead of waiting for full convergence.</p></td></tr><tr><td><div class='field-key'>Numerical strategy</div></td><td><div class='value'>buoyantBoussinesqSimpleFoam</div><p>The run reproduced the steady Boussinesq case with buoyantBoussinesqSimpleFoam.</p></td><td><div class='value'>Local case-file approximation</div><p>The local path approximated the paper&#x27;s behavior closely enough to land inside the requested acceptance range.</p></td></tr><tr><td><div class='field-key'>Post-processing or acceptance logic</div></td><td><div class='value'>covariance_factor=0.1</div><p>The post-processing step uses the paper&#x27;s stated covariance_factor=0.1.</p></td><td><div class='value'>Mean-temperature band plus KDE shape</div><p>The local run accepts the reproduction when the mean temperature lands in [294, 298] K and the KDE shape is qualitatively correct.</p></td></tr></tbody></table></div></section>
+    </section>
+
+    <section class="panel" id="limitations">
+      <h2>5. Gaps and limitations</h2>
+      <div class="callout">
+        <strong>Key point.</strong>
+        <p>ASTRA is strongest as a structural comparison layer. It is less complete for interaction-level process reconstruction, runtime economics, and scientific validity judgments.</p>
+      </div>
+      <p>The current mapping is best read as a disciplined abstraction of the six runs. It supports strong structural comparison, but several kinds of information remain outside the schema or are only partially recoverable.</p>
+      <div class="insight-grid">
+        <div class='insight-card'><h3>Recoverability is not correctness</h3><p>The evidence scores summarize how confidently 18 ASTRA fields can be populated from the traces. They do not establish that the accepted scientific result, numerical reproduction, or interpretation is correct.</p></div><div class='insight-card'><h3>Normalization compresses native detail</h3><p>Shared ASTRA fields make the runs comparable, but some system-specific semantics are flattened. SciAgent subagents, compute jobs, and materialization events map naturally, whereas Claude Code&#x27;s iterative editing and shell-driven loops are summarized into coarser workflow objects.</p></div><div class='insight-card'><h3>Micro-dynamics remain under-specified</h3><p>The YAMLs recover accepted analyses, decisions, and outputs, but not every abandoned branch, prompt variation, retry cycle, or exploratory detour that shaped the final trajectory.</p></div><div class='insight-card'><h3>Runtime economics are only partial</h3><p>A unified cross-system view of tokens, per-step latency, hardware utilization, and monetary cost is not provided by this mapping, so execution efficiency cannot be compared directly from the ASTRA records alone.</p></div><div class='insight-card'><h3>Scope remains narrow</h3><p>Only six runs across three matched tasks are included here, so the observed patterns should be treated as descriptive for this bundle rather than as general claims about either system.</p></div>
+      </div>
+    </section>
+
+    <section class="panel" id="trajectories">
+      <h2>6. Included trajectories</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Slug</th><th>Task</th><th>System</th><th>Trace file</th><th>Outcome</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>photonics_sciagent</code></td><td>photonics</td><td>sciagent</td><td><code>provenance.jsonl</code></td><td>MFE 25.09% with explicit verifier-backed provenance.</td></tr><tr><td><code>photonics_cc</code></td><td>photonics</td><td>claude_code</td><td><code>stdout.txt</code></td><td>MFE 25.04% with transcript-embedded verification and local optimization scripts.</td></tr><tr><td><code>brca1_sciagent</code></td><td>brca1</td><td>sciagent</td><td><code>provenance.jsonl</code></td><td>Mapped all 1,837 mutations and reported a buried-vs-exposed p-value of 1.48e-4.</td></tr><tr><td><code>brca1_cc</code></td><td>brca1</td><td>claude_code</td><td><code>claude_transcript.jsonl</code></td><td>Local rerun with freesasa produced a buried-vs-exposed p-value of 1.33e-53.</td></tr><tr><td><code>cfd_sciagent</code></td><td>cfd</td><td>sciagent</td><td><code>provenance.jsonl</code></td><td>Managed OpenFOAM run reached 296.21 K mean temperature with 61,811 cells.</td></tr><tr><td><code>cfd_cc</code></td><td>cfd</td><td>claude_code</td><td><code>claude_transcript.jsonl</code></td><td>Local containerized OpenFOAM run reached 295.333 K mean temperature with 60,977 cells.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="appendices">
+      <h2>7. Appendices and data</h2>
+      <div class="links">
+        <a href="astra_schema_side_by_side.html">Detailed evidence appendix</a>
+        <a href="astra_beyond_provenance.html">Detailed methods appendix</a>
+        <a href="astra_schema_evidence_matrix.csv">Evidence matrix CSV</a>
+        <a href="astra_execution_structure_metrics.csv">Execution structure CSV</a>
+        <a href="astra_schema_evidence_summary.json">Evidence summary JSON</a>
+        <a href="astra_beyond_provenance.json">Methods and structure JSON</a>
+      </div>
+    </section>
+
+    <section class="panel" id="sources">
+      <h2>8. Sources</h2>
+      <p>This report is based on the local trajectory artifacts in this repository together with the official project pages for the systems and schema compared here.</p>
+      <ul>
+        <li><a href="https://sciagent.ai/">SciAgent</a></li>
+        <li><a href="https://claude.com/product/claude-code">Claude Code</a></li>
+        <li><a href="https://github.com/LightconeResearch/astra-spec">ASTRA</a></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,15 @@
+Validating 
+/Users/shrutibadhwar/Documents/2026/sciagent-astra-analysis/astra_trajectory_bun
+dle/astra_projects/brca1_sciagent/astra.yaml...
+✓ Schema validation passed
+✓ Semantic validation passed
+
+Validation successful!
+
+Validating 
+/Users/shrutibadhwar/Documents/2026/sciagent-astra-analysis/astra_trajectory_bun
+dle/astra_projects/brca1_sciagent/universes/baseline.yaml...
+✓ Schema validation passed
+✓ Semantic validation passed
+
+Validation successful!

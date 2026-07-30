@@ -1,0 +1,230 @@
+version: 0.0.12
+name: Photonics In-Coupler Trajectory (Claude Code)
+description: ASTRA mapping of the June 8, 2026 Claude Code photonics run. The trajectory
+  is preserved as transcript-like JSON records inside stdout.txt and results in a
+  passing 25.04% MFE with local iterative optimization and plotting scripts.
+tags:
+- photonics
+- claude_code
+- trajectory
+- astra
+inputs:
+- id: source_paper
+  type: data
+  description: Paper defining the in-coupler geometry and target curves.
+  source: ../../trajectories/photonics_cc/project/photonics.pdf
+- id: trajectory_trace
+  type: data
+  description: Transcript-style JSON records recovered from stdout.txt.
+  source: ../../trajectories/photonics_cc/stdout.txt
+- id: task_summary_input
+  type: data
+  description: Final run summary emitted by the original trajectory.
+  source: ../../trajectories/photonics_cc/result.txt
+outputs:
+- id: trajectory_summary
+  type: report
+  description: Final run summary copied from result.txt.
+  recipe:
+    command: cp ../../trajectories/photonics_cc/result.txt {output}
+- id: trace_manifest
+  type: data
+  description: Transcript-style JSONL trace for the trajectory.
+  recipe:
+    command: cp ../../trajectories/photonics_cc/stdout.txt {output}
+- id: zone_results
+  type: data
+  description: Zone-level optimization results and MFE summary.
+  recipe:
+    command: cp ../../trajectories/photonics_cc/project/zone_results.json {output}
+- id: efficiency_curves
+  type: figure
+  description: Three-panel efficiency curves corresponding to Fig. 3(d-f).
+  recipe:
+    command: cp ../../trajectories/photonics_cc/project/fig3_efficiency_curves.png
+      {output}
+- id: coupling_curve
+  type: figure
+  description: Coupling efficiency curve across the field of view.
+  recipe:
+    command: cp ../../trajectories/photonics_cc/project/fig4_coupling_efficiency.png
+      {output}
+- id: zone_geometry
+  type: figure
+  description: Top-view zone geometry visualization.
+  recipe:
+    command: cp ../../trajectories/photonics_cc/project/zone_geometry.png {output}
+decisions:
+  agent_system:
+    label: Agent system
+    rationale: The scientific workflow is the same task, but the authoring harness
+      changes what is recorded and how execution is orchestrated.
+    default: claude_code
+    options:
+      sciagent:
+        label: SciAgent
+        description: Service-oriented agent with structured provenance and built-in
+          verifier.
+      claude_code:
+        label: Claude Code
+        description: Interactive coding agent with transcript-style trace capture.
+  trace_capture:
+    label: Trace capture format
+    rationale: Trajectory observability depends strongly on whether the run emits
+      structured provenance events or conversational transcript records.
+    default: stdout_jsonl
+    options:
+      structured_provenance:
+        label: Structured provenance
+        description: Machine-readable event stream with tool, subagent, compute, and
+          verifier events.
+      stdout_jsonl:
+        label: STDOUT JSONL transcript
+        description: Transcript-like JSON records recovered from the run's stdout
+          file.
+      transcript_jsonl:
+        label: Transcript JSONL
+        description: Assistant and tool-use transcript without first-class compute
+          lifecycle objects.
+  execution_mode:
+    label: Execution mode
+    rationale: The trace shows whether the run depended on managed compute services
+      or local iterative scripting.
+    default: local_python_rcwa_loop
+    options:
+      cluster_service_rcwa:
+        label: Cluster service RCWA
+        description: Managed RCWA service with explicit compute jobs.
+      local_python_rcwa_loop:
+        label: Local Python RCWA loop
+        description: Local scripts and iterative optimization inside the coding agent.
+  verification_mode:
+    label: Verification mode
+    rationale: The post-run trust signal differs between explicit verifier objects
+      and self-reported checks in the transcript.
+    default: self_reported_script_checks
+    options:
+      built_in_llm_gate:
+        label: Built-in verifier
+        description: Separate verification event with summarized evidence.
+      self_reported_script_checks:
+        label: Self-reported checks
+        description: Verification was narrated from locally executed checks inside
+          the run.
+findings:
+  mfe_target_met:
+    id: mfe_target_met
+    claim: The local photonics run reached 25.04% minimum field efficiency, narrowly
+      meeting the >=25% target.
+    created_at: '2026-06-08T22:35:43.691Z'
+    derived: true
+    evidence:
+    - id: ev_mfe_target_met
+      artifact: zone_results
+  trace_is_transcript_oriented:
+    id: trace_is_transcript_oriented
+    claim: The Claude Code photonics trace is rich in narrated iteration, but verification
+      is embedded in transcript messages rather than a first-class verifier object.
+    created_at: '2026-06-08T22:35:43.691Z'
+    derived: true
+    evidence:
+    - id: ev_trace_is_transcript_oriented
+      artifact: trace_manifest
+analyses:
+  paper_extraction:
+    description: Read the photonics paper, recover numerical targets, and summarize
+      the three-zone design assumptions.
+    inputs:
+    - id: paper_for_targets
+      type: data
+      description: The source paper used to recover design constraints.
+      source: ../../trajectories/photonics_cc/project/photonics.pdf
+    - id: trace_for_targets
+      type: data
+      description: Transcript showing the paper-reading phase.
+      source: ../../trajectories/photonics_cc/stdout.txt
+    outputs:
+    - id: paper_trace
+      type: data
+      description: Transcript artifact covering the paper-extraction phase.
+      recipe:
+        command: cp ../../trajectories/photonics_cc/stdout.txt {output}
+    decisions:
+      target_source:
+        label: Target source
+        rationale: The run extracted targets directly from the paper before optimization.
+        default: paper_direct_extraction
+        options:
+          paper_direct_extraction:
+            label: Paper direct extraction
+            description: Read the source PDF and lift the target parameters directly.
+          precomputed_target_file:
+            label: Precomputed target file
+            description: Load targets from a previously materialized JSON artifact.
+  local_rcwa_modeling:
+    description: Implement the local RCWA model and run the core simulation scripts
+      inside the workspace.
+    inputs:
+    - id: trace_for_modeling
+      type: data
+      description: Transcript showing the modeling and script-writing stages.
+      source: ../../trajectories/photonics_cc/stdout.txt
+    outputs:
+    - id: simulation_driver
+      type: data
+      description: Main local simulation driver script.
+      recipe:
+        command: cp ../../trajectories/photonics_cc/project/run_simulation.py {output}
+    decisions:
+      solver_engine:
+        label: Solver engine
+        rationale: The run used locally authored Python scripts rather than a managed
+          RCWA service.
+        default: local_python_rcwa
+        options:
+          local_python_rcwa:
+            label: Local Python RCWA
+            description: RCWA model and optimization loop authored inside the workspace.
+          managed_rcwa_service:
+            label: Managed RCWA service
+            description: Offload RCWA jobs to a managed service image.
+  mfe_optimization:
+    description: Refine the zone geometry with a two-pass merit function that suppresses
+      wasteful back-diffraction.
+    inputs:
+    - id: trace_for_optimization
+      type: data
+      description: Transcript showing the optimization passes and checks.
+      source: ../../trajectories/photonics_cc/stdout.txt
+    outputs:
+    - id: optimization_script
+      type: data
+      description: Optimization script used to push the MFE past 25%.
+      recipe:
+        command: cp ../../trajectories/photonics_cc/project/optimize_mfe.py {output}
+    decisions:
+      search_strategy:
+        label: Search strategy
+        rationale: The final summary attributes success to two optimization passes
+          with an explicit merit term for back-diffraction.
+        default: two_pass_merit_optimization
+        options:
+          two_pass_merit_optimization:
+            label: Two-pass merit optimization
+            description: Refine geometry with a merit that penalizes lost power.
+          single_pass_fit:
+            label: Single-pass fit
+            description: One pass targeted only per-zone transmission and reflection
+              fits.
+      loss_emphasis:
+        label: Loss emphasis
+        rationale: The optimization explicitly penalized R[-1,0] back-diffraction
+          to recover field efficiency.
+        default: suppress_back_diffraction
+        options:
+          suppress_back_diffraction:
+            label: Suppress back-diffraction
+            description: Include a loss term for power leaking into unwanted orders.
+          match_target_curves_only:
+            label: Match target curves only
+            description: Optimize only per-zone target efficiencies.

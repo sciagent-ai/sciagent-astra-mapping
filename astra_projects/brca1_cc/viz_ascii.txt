@@ -1,0 +1,28 @@
+BRCA1 Fitness-Structure Trajectory (Claude Code)
+├── agent_system
+│   ├── sciagent: SciAgent
+│   └── claude_code: Claude Code 
+├── trace_capture
+│   ├── structured_provenance: Structured provenance
+│   └── transcript_jsonl: Transcript JSONL 
+├── execution_mode
+│   ├── local_docker_materialized: Local Docker plus materialization
+│   └── local_python_cli: Local Python CLI 
+├── verification_mode
+│   ├── built_in_llm_gate: Built-in verifier
+│   └── self_reported_script_checks: Self-reported checks 
+├── script_authoring
+│   └── structural_backend
+│       ├── local_python_only: Local Python only 
+│       └── biopython_service: Biopython service
+├── reanalysis_with_freesasa
+│   ├── accessibility_metric
+│   │   ├── freesasa_three_bin: freesasa three-bin RSA 
+│   │   └── neighbor_count_proxy: Neighbor-count proxy
+│   └── secondary_structure_method
+│       ├── phi_psi_with_loop_bin: Phi/psi with loop bin 
+│       └── dssp_only: DSSP only
+└── buried_vs_exposed_test
+    └── statistical_test
+        ├── t_test_buried_vs_exposed: t-test 
+        └── mann_whitney_u: Mann-Whitney U

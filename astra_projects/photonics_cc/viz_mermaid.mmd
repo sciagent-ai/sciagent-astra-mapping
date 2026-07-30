@@ -1,0 +1,70 @@
+graph TD
+        root__agent_system[Agent system]
+        root__agent_system_sciagent((SciAgent))
+        root__agent_system --> root__agent_system_sciagent
+        root__agent_system_claude_code((Claude Code)):::default
+        root__agent_system --> root__agent_system_claude_code
+        root__trace_capture[Trace capture format]
+        root__trace_capture_structured_provenance((Structured provenance))
+        root__trace_capture --> root__trace_capture_structured_provenance
+        root__trace_capture_stdout_jsonl((STDOUT JSONL transcript)):::default
+        root__trace_capture --> root__trace_capture_stdout_jsonl
+        root__trace_capture_transcript_jsonl((Transcript JSONL))
+        root__trace_capture --> root__trace_capture_transcript_jsonl
+        root__execution_mode[Execution mode]
+        root__execution_mode_cluster_service_rcwa((Cluster service RCWA))
+        root__execution_mode --> root__execution_mode_cluster_service_rcwa
+        root__execution_mode_local_python_rcwa_loop((Local Python RCWA 
+loop)):::default
+        root__execution_mode --> root__execution_mode_local_python_rcwa_loop
+        root__verification_mode[Verification mode]
+        root__verification_mode_built_in_llm_gate((Built-in verifier))
+        root__verification_mode --> root__verification_mode_built_in_llm_gate
+        root__verification_mode_self_reported_script_checks((Self-reported 
+checks)):::default
+        root__verification_mode --> 
+root__verification_mode_self_reported_script_checks
+    subgraph root__paper_extraction
+        root__paper_extraction__target_source[Target source]
+        root__paper_extraction__target_source_paper_direct_extraction((Paper 
+direct extraction)):::default
+        root__paper_extraction__target_source --> 
+root__paper_extraction__target_source_paper_direct_extraction
+        root__paper_extraction__target_source_precomputed_target_file((Precomput
+ed target file))
+        root__paper_extraction__target_source --> 
+root__paper_extraction__target_source_precomputed_target_file
+    end
+    subgraph root__local_rcwa_modeling
+        root__local_rcwa_modeling__solver_engine[Solver engine]
+        root__local_rcwa_modeling__solver_engine_local_python_rcwa((Local Python
+RCWA)):::default
+        root__local_rcwa_modeling__solver_engine --> 
+root__local_rcwa_modeling__solver_engine_local_python_rcwa
+        root__local_rcwa_modeling__solver_engine_managed_rcwa_service((Managed 
+RCWA service))
+        root__local_rcwa_modeling__solver_engine --> 
+root__local_rcwa_modeling__solver_engine_managed_rcwa_service
+    end
+    subgraph root__mfe_optimization
+        root__mfe_optimization__search_strategy[Search strategy]
+        root__mfe_optimization__search_strategy_two_pass_merit_optimization((Two
+-pass merit optimization)):::default
+        root__mfe_optimization__search_strategy --> 
+root__mfe_optimization__search_strategy_two_pass_merit_optimization
+        root__mfe_optimization__search_strategy_single_pass_fit((Single-pass 
+fit))
+        root__mfe_optimization__search_strategy --> 
+root__mfe_optimization__search_strategy_single_pass_fit
+        root__mfe_optimization__loss_emphasis[Loss emphasis]
+        root__mfe_optimization__loss_emphasis_suppress_back_diffraction((Suppres
+s back-diffraction)):::default
+        root__mfe_optimization__loss_emphasis --> 
+root__mfe_optimization__loss_emphasis_suppress_back_diffraction
+        root__mfe_optimization__loss_emphasis_match_target_curves_only((Match 
+target curves only))
+        root__mfe_optimization__loss_emphasis --> 
+root__mfe_optimization__loss_emphasis_match_target_curves_only
+    end
+
+    classDef default fill:#90EE90
