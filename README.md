@@ -47,9 +47,9 @@ ASTRA recovers comparable scientific phases even when the native traces differ s
 - Runtime economics are partial: token use, latency, hardware utilization, and monetary cost are not unified here.
 - Scope remains narrow: the bundle contains six runs across three matched tasks.
 
-## GitHub-Friendly Figures
+## Figures
 
-GitHub renders these PNG summaries directly:
+Key summary figures derived from the ASTRA YAML mappings are included below:
 
 ### Evidence summary
 
@@ -83,18 +83,18 @@ GitHub renders these PNG summaries directly:
 | Path | Description |
 | --- | --- |
 | [`analysis/`](analysis/) | Main report, appendices, CSV, and JSON summaries |
-| [`analysis/index.html`](analysis/index.html) | Full report; best viewed locally in a browser |
+| [`analysis/index.html`](analysis/index.html) | Full report; open locally in a browser |
 | [`analysis/astra_schema_side_by_side.html`](analysis/astra_schema_side_by_side.html) | Evidence and provenance appendix |
 | [`analysis/astra_beyond_provenance.html`](analysis/astra_beyond_provenance.html) | Execution shape and selected methods appendix |
 | [`astra_projects/`](astra_projects/) | Six ASTRA YAML mappings |
-| [`visualizations/`](visualizations/) | Rendered PNG figures |
+| [`visualizations/`](visualizations/) | Rendered PNG figures derived from the ASTRA YAML mappings |
 | `trajectories/` | Copied source runs; ignored by git in the generated repo |
 
-## Notes on Viewing
+## Where to start
 
-- `README.md` is the GitHub-native landing page.
-- `README.html` redirects to the main local report at [`analysis/index.html`](analysis/index.html).
-- GitHub will render Markdown and PNG figures directly, but the HTML reports are best viewed after cloning the repository and opening them in a browser.
+- Start with this README for the overview and main findings.
+- Open [`analysis/index.html`](analysis/index.html) locally in a browser for the full report.
+- Use [`astra_projects/`](astra_projects/) for the six ASTRA YAML mappings and [`visualizations/`](visualizations/) for figures generated from those mappings.
 
 ## Sources
 
